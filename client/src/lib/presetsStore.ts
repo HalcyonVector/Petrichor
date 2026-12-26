@@ -2,67 +2,30 @@ import type { AmbientParams, Preset } from '../types';
 
 const LOCAL_KEY = 'ambient-weather-engine:presets';
 
-export type PresetSource = 'server' | 'local';
-
-function readLocal(): Preset[] {
+/** Presets are saved in this browser only: best-effort, never throws. */
+export function listPresets(): Preset[] {
   try {
-    const raw = localStorage.getItem(LOCAL_KEY);
-    return raw ? (JSON.parse(raw) as Preset[]) : [];
+    const parsed: unknown = JSON.parse(localStorage.getItem(LOCAL_KEY) ?? '[]');
+    return Array.isArray(parsed) ? (parsed as Preset[]) : [];
   } catch {
     return [];
   }
 }
 
-function writeLocal(presets: Preset[]) {
+function write(presets: Preset[]): Preset[] {
   try {
     localStorage.setItem(LOCAL_KEY, JSON.stringify(presets));
   } catch {
-    // Quota exceeded or storage disabled — presets are a nice-to-have, not critical state.
+    // quota exceeded or storage disabled: the preset lasts until the page closes
   }
+  return presets;
 }
 
-/**
- * Presets normally live on the backend, but this is meant to work as a
- * client-only tool too: any network failure (backend down, offline, no
- * server at all) transparently falls back to localStorage instead of
- * losing the save. Callers get told which source served the request so the
- * UI can be honest about it.
- */
-export async function listPresets(): Promise<{ presets: Preset[]; source: PresetSource }> {
-  try {
-    const res = await fetch('/api/presets');
-    if (!res.ok) throw new Error(`presets API ${res.status}`);
-    return { presets: (await res.json()) as Preset[], source: 'server' };
-  } catch {
-    return { presets: readLocal(), source: 'local' };
-  }
+/** Saves over any preset with the same name and returns the new list. */
+export function savePreset(presets: Preset[], name: string, params: AmbientParams): Preset[] {
+  return write([...presets.filter((p) => p.name !== name), { name, params, savedAt: new Date().toISOString() }]);
 }
 
-export async function savePreset(name: string, params: AmbientParams): Promise<{ preset: Preset; source: PresetSource }> {
-  try {
-    const res = await fetch('/api/presets', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, params }),
-    });
-    if (!res.ok) throw new Error(`presets API ${res.status}`);
-    return { preset: (await res.json()) as Preset, source: 'server' };
-  } catch {
-    const presets = readLocal().filter((p) => p.name !== name);
-    const entry: Preset = { name, params, savedAt: new Date().toISOString() };
-    presets.push(entry);
-    writeLocal(presets);
-    return { preset: entry, source: 'local' };
-  }
-}
-
-export async function deletePreset(name: string): Promise<{ source: PresetSource }> {
-  try {
-    const res = await fetch(`/api/presets/${encodeURIComponent(name)}`, { method: 'DELETE' });
-    if (!res.ok && res.status !== 404) throw new Error(`presets API ${res.status}`);
-    return { source: 'server' };
-  } catch {
-    writeLocal(readLocal().filter((p) => p.name !== name));
-    return { source: 'local' };
-  }
+export function deletePreset(presets: Preset[], name: string): Preset[] {
+  return write(presets.filter((p) => p.name !== name));
 }

@@ -1,94 +1,42 @@
 import { useEffect, useState } from 'react';
+import { fetchCurrentWeather } from '../lib/openMeteo';
+import type { StoredLocation } from '../lib/localSettings';
 import type { WeatherSnapshot } from '../types';
-
-const REFRESH_MS = 10 * 60 * 1000;
-/** After a failed fetch, retry sooner than the normal refresh: 30s, 60s, 120s... capped at REFRESH_MS. */
-export function retryDelayMs(consecutiveFailures: number): number {
-  return Math.min(REFRESH_MS, 30_000 * 2 ** Math.max(0, consecutiveFailures - 1));
-}
+import { REFRESH_MS, retryDelayMs } from './retry';
 
 /** 'offline' means the last attempt failed and there's no earlier reading to fall back on. */
 export type WeatherStatus = 'loading' | 'live' | 'offline' | 'simulated';
 
-export interface LocationOverride {
-  lat: number;
-  lon: number;
-}
-
-interface WeatherApiResponse {
-  temperatureC: number;
-  precipitationMm: number;
-  cloudCoverPct: number;
-  windSpeedKmh: number;
-  weatherCode: number;
-  isDay: boolean;
-  source: 'client' | 'ip' | 'default';
-  utcOffsetSeconds?: number;
-  lat?: number;
-}
-
-function getPosition(): Promise<GeolocationPosition | null> {
-  if (!('geolocation' in navigator)) return Promise.resolve(null);
-  return new Promise((resolve) => {
-    navigator.geolocation.getCurrentPosition(
-      (pos) => resolve(pos),
-      () => resolve(null),
-      { timeout: 15000, maximumAge: 10 * 60 * 1000 },
-    );
-  });
+export interface WeatherPlace extends StoredLocation {
+  source: WeatherSnapshot['source'];
 }
 
 /**
- * Fetches live weather through the backend proxy. Resolution order:
- * 1. `locationOverride`, when set (the location picker) — always used, browser
- *    geolocation is skipped entirely.
- * 2. Browser geolocation, when granted.
- * 3. The server's own IP-based / default-location fallback.
- * Pass a non-null `overrideWeather` to freeze/simulate a weather state (the
- * UI's "simulate" mode) instead of polling either of the above.
+ * Polls live weather for `place`, or waits while it is null (the visitor's
+ * area is still being looked up). The last reading stays up while a new place
+ * loads, so the music shifts over instead of dropping out. Pass a non-null
+ * `overrideWeather` to freeze a weather state (the UI's "simulate" mode).
  */
-export function useWeather(overrideWeather: WeatherSnapshot | null, locationOverride?: LocationOverride | null) {
+export function useWeather(overrideWeather: WeatherSnapshot | null, place: WeatherPlace | null) {
   const [weather, setWeather] = useState<WeatherSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const simulated = overrideWeather !== null;
+  const { lat, lon, label, source } = place ?? {};
+
   useEffect(() => {
-    if (overrideWeather) return undefined;
+    if (simulated || lat === undefined || lon === undefined || !source) return undefined;
     let cancelled = false;
     let failures = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
-    async function fetchWeather() {
+    async function fetchWeather(atLat: number, atLon: number, from: WeatherSnapshot['source']) {
       setLoading(true);
       try {
-        let query = '';
-        let usedGeolocation = false;
-
-        if (locationOverride) {
-          query = `?lat=${locationOverride.lat}&lon=${locationOverride.lon}`;
-        } else {
-          const pos = await getPosition();
-          if (pos) {
-            query = `?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`;
-            usedGeolocation = true;
-          }
-        }
-
-        const res = await fetch(`/api/weather${query}`);
-        if (!res.ok) throw new Error(`weather API responded ${res.status}`);
-        const data: WeatherApiResponse = await res.json();
+        const reading = await fetchCurrentWeather(atLat, atLon);
         if (cancelled) return;
-        setWeather({
-          temperatureC: data.temperatureC,
-          precipitationMm: data.precipitationMm,
-          cloudCoverPct: data.cloudCoverPct,
-          windSpeedKmh: data.windSpeedKmh,
-          weatherCode: data.weatherCode,
-          isDay: data.isDay,
-          source: locationOverride || usedGeolocation ? 'client' : data.source,
-          utcOffsetSeconds: data.utcOffsetSeconds,
-          lat: typeof data.lat === 'number' ? data.lat : undefined,
-        });
+        setWeather({ ...reading, source: from, city: label });
         setError(null);
         failures = 0;
       } catch (err) {
@@ -97,19 +45,22 @@ export function useWeather(overrideWeather: WeatherSnapshot | null, locationOver
       } finally {
         if (!cancelled) {
           setLoading(false);
-          timer = setTimeout(fetchWeather, failures > 0 ? retryDelayMs(failures) : REFRESH_MS);
+          timer = setTimeout(
+            () => fetchWeather(atLat, atLon, from),
+            failures > 0 ? retryDelayMs(failures) : REFRESH_MS,
+          );
         }
       }
     }
 
-    fetchWeather();
+    fetchWeather(lat, lon, source);
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [overrideWeather, locationOverride?.lat, locationOverride?.lon]);
+  }, [simulated, lat, lon, label, source]);
 
-  const status: WeatherStatus = overrideWeather
+  const status: WeatherStatus = simulated
     ? 'simulated'
     : weather
       ? 'live'
@@ -119,7 +70,7 @@ export function useWeather(overrideWeather: WeatherSnapshot | null, locationOver
 
   return {
     weather: overrideWeather ?? weather,
-    loading: overrideWeather ? false : loading,
+    loading: simulated ? false : loading,
     error,
     status,
   };

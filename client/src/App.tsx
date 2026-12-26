@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AudioEngine, type EngineListener, type MixLayer } from './audio/AudioEngine';
 import { useTimeOfDay } from './inputs/useTimeOfDay';
-import { useWeather } from './inputs/useWeather';
+import { useArea } from './inputs/useArea';
+import { useWeather, type WeatherPlace } from './inputs/useWeather';
 import { useActivity } from './inputs/useActivity';
 import { useRecorder } from './inputs/useRecorder';
 import { useWakeLock } from './inputs/useWakeLock';
@@ -20,7 +21,7 @@ import { keyName } from './audio/musicTheory';
 import { isThunderstorm } from './lib/weatherCode';
 import { pickCelestialBody } from './sky/skyMath';
 import { listPresets, savePreset, deletePreset } from './lib/presetsStore';
-import type { PresetSource } from './lib/presetsStore';
+import { canReadPositionSilently, getDevicePosition } from './lib/locate';
 import { buildShareUrl, readShareParamsFromLocation } from './lib/shareLink';
 import { copyToClipboard } from './lib/clipboard';
 import {
@@ -77,8 +78,7 @@ export default function App() {
   const [sim, setSim] = useState<SimState>(DEFAULT_SIM);
   const [mix, setMix] = useState<Record<MixLayer, number>>(() => loadStoredMix(DEFAULT_MIX));
   const [manualParams, setManualParams] = useState<AmbientParams | null>(null);
-  const [presets, setPresets] = useState<Preset[]>([]);
-  const [presetsSource, setPresetsSource] = useState<PresetSource>('server');
+  const [presets, setPresets] = useState<Preset[]>(() => listPresets());
   const [presetName, setPresetName] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -191,10 +191,36 @@ export default function App() {
         windSpeedKmh: sim.windSpeedKmh,
         weatherCode: sim.weatherCode,
         isDay: sim.hour > 6 && sim.hour < 20,
-        source: 'client',
+        source: 'simulated',
       }
     : null;
-  const { weather, status: weatherStatus } = useWeather(simWeather, !simulate ? locationOverride : null);
+  // A place the visitor chose always wins; the area estimated from their
+  // connection is only looked up when they haven't chosen one.
+  const area = useArea(!simulate && !locationOverride);
+  const place: WeatherPlace | null = locationOverride
+    ? { ...locationOverride, source: locationOverride.device ? 'device' : 'picked' }
+    : area;
+  const { weather, status: weatherStatus } = useWeather(simWeather, place);
+
+  // An exact location is re-read on each visit so it follows a traveller, but
+  // only where the browser has already allowed it: never prompt on load.
+  useEffect(() => {
+    if (!locationOverride?.device) return undefined;
+    let cancelled = false;
+    canReadPositionSilently()
+      .then((ok) => (ok ? getDevicePosition() : null))
+      .then((loc) => {
+        if (cancelled || !loc) return;
+        setLocationOverride((prev) => (prev?.device ? loc : prev));
+        saveStoredLocation(loc);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // Once per visit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const activity = useActivity(simulate ? sim.activity : null);
   // When a location override is active, the hour reflects that place's
   // actual local time (from the weather response's UTC offset), not
@@ -279,13 +305,6 @@ export default function App() {
     saveStoredVolume(volume);
   }, [volume]);
 
-  useEffect(() => {
-    listPresets().then(({ presets: loaded, source }) => {
-      setPresets(loaded);
-      setPresetsSource(source);
-    });
-  }, []);
-
   useEffect(
     () => () => {
       engineRef.current?.dispose();
@@ -328,13 +347,7 @@ export default function App() {
   const placeLabel = simulate
     ? 'Simulated weather'
     : locationOverride?.label ??
-      (weather?.source === 'client'
-        ? 'Your location'
-        : weather?.source === 'ip'
-          ? 'Approximate location'
-          : weather
-            ? 'Default location'
-            : null);
+      (weather?.source === 'default' ? `${weather.city} (couldn't find your area)` : weather?.city ?? null);
 
   const sleepLabel = fading
     ? 'FADING OUT'
@@ -372,12 +385,10 @@ export default function App() {
     engineRef.current?.setLayerMix(layer, level);
   };
 
-  const handleSavePreset = async () => {
+  const handleSavePreset = () => {
     const name = presetName.trim();
     if (!name) return;
-    const { preset, source } = await savePreset(name, effectiveParams);
-    setPresets((prev) => [...prev.filter((p) => p.name !== name), preset]);
-    setPresetsSource(source);
+    setPresets(savePreset(presets, name, effectiveParams));
     setPresetName('');
   };
 
@@ -386,11 +397,7 @@ export default function App() {
     if (preset) setManualParams(preset.params);
   };
 
-  const handleDeletePreset = async (name: string) => {
-    const { source } = await deletePreset(name);
-    setPresets((prev) => prev.filter((p) => p.name !== name));
-    setPresetsSource(source);
-  };
+  const handleDeletePreset = (name: string) => setPresets(deletePreset(presets, name));
 
   const handleCopyShareLink = async () => {
     const ok = await copyToClipboard(buildShareUrl(effectiveParams));
@@ -400,8 +407,7 @@ export default function App() {
     }
   };
 
-  const handleSelectLocation = (lat: number, lon: number, label: string) => {
-    const loc: StoredLocation = { lat, lon, label };
+  const handleSelectLocation = (loc: StoredLocation) => {
     setLocationOverride(loc);
     saveStoredLocation(loc);
   };
@@ -536,7 +542,6 @@ export default function App() {
               mix={mix}
               onMixChange={handleMixChange}
               presets={presets}
-              presetsSource={presetsSource}
               presetName={presetName}
               onPresetNameChange={setPresetName}
               onSavePreset={handleSavePreset}
@@ -546,7 +551,8 @@ export default function App() {
               onClearManual={() => setManualParams(null)}
               onCopyShareLink={handleCopyShareLink}
               linkCopied={linkCopied}
-              locationLabel={locationOverride?.label ?? null}
+              chosenPlace={locationOverride}
+              area={area}
               onSelectLocation={handleSelectLocation}
               onClearLocation={handleClearLocation}
               started={started}
@@ -577,9 +583,10 @@ export default function App() {
                   Open-Meteo.
                 </p>
                 <p className="drawer-footnote">
-                  Location: only sent to this app's own backend, never stored. If you decline browser location
-                  access, the backend guesses roughly from your IP via ipapi.co instead. The "Weather" line above
-                  always names the source in use (client, ip, or default).
+                  Location: your rough area is estimated from your internet connection by GeoJS (or ipwho.is if
+                  GeoJS doesn't answer), then remembered in this browser only and checked again on each visit. Your
+                  exact location is read only after you press "Use my location". Coordinates are rounded to about
+                  1 km before they are saved or sent to Open-Meteo for the weather.
                 </p>
               </>
             )}

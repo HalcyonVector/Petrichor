@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { retryDelayMs } from './useWeather';
+import { retryDelayMs } from './retry';
 
 describe('retryDelayMs', () => {
   it('backs off from 30s, doubling, capped at the 10 minute refresh', () => {

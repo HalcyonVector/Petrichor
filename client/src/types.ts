@@ -29,8 +29,10 @@ export interface WeatherSnapshot {
   windSpeedKmh: number;
   weatherCode: number;
   isDay: boolean;
-  source: 'client' | 'ip' | 'default';
-  city?: string | null;
+  /** 'picked': a searched city. 'device': the browser's position. 'ip': estimated from the connection. 'default': Delhi, when no estimate worked. */
+  source: 'picked' | 'device' | 'ip' | 'default' | 'simulated';
+  /** Name of the place this reading is for. */
+  city?: string;
   /** Seconds offset from UTC at the weather location. Used to compute that location's local hour when it's a deliberate override (not wherever the browser happens to be). */
   utcOffsetSeconds?: number;
   /** Latitude of the weather location, when known (used for the hemisphere's seasons). */

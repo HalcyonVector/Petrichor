@@ -12,7 +12,7 @@ function weather(overrides: Partial<WeatherSnapshot> = {}): WeatherSnapshot {
     windSpeedKmh: 10,
     weatherCode: 0,
     isDay: true,
-    source: 'client',
+    source: 'ip',
     ...overrides,
   };
 }

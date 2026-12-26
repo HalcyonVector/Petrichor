@@ -3,8 +3,8 @@ import { geolocateRequest } from '../lib/geolocateIp.js';
 
 const router = Router();
 
-const DEFAULT_LAT = Number(process.env.DEFAULT_LAT ?? 51.5074); // London
-const DEFAULT_LON = Number(process.env.DEFAULT_LON ?? -0.1278);
+const DEFAULT_LAT = Number(process.env.DEFAULT_LAT ?? 28.61); // Delhi
+const DEFAULT_LON = Number(process.env.DEFAULT_LON ?? 77.21);
 
 const CURRENT_FIELDS = [
   'temperature_2m',

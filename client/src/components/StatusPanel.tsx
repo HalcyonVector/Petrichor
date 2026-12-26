@@ -11,6 +11,14 @@ interface StatusPanelProps {
   isManual: boolean;
 }
 
+const SOURCE_TEXT = {
+  picked: 'city you picked',
+  device: 'your exact location',
+  ip: 'your estimated area',
+  default: 'Delhi, as your area is unknown',
+  simulated: 'simulated',
+} as const;
+
 function fmt(n: number, digits = 1) {
   return n.toFixed(digits);
 }
@@ -28,7 +36,7 @@ export function StatusPanel({ inputs, weatherOffline = false, params, isManual }
           <dt>Weather</dt>
           <dd>
             {weather
-              ? `${fmt(weather.temperatureC)}°C, ${fmt(weather.precipitationMm, 2)}mm rain, ${fmt(weather.cloudCoverPct, 0)}% cloud, ${fmt(weather.windSpeedKmh, 0)}km/h wind (${weather.source})`
+              ? `${fmt(weather.temperatureC)}°C, ${fmt(weather.precipitationMm, 2)}mm rain, ${fmt(weather.cloudCoverPct, 0)}% cloud, ${fmt(weather.windSpeedKmh, 0)}km/h wind (${SOURCE_TEXT[weather.source]})`
               : weatherOffline
                 ? 'unavailable right now, retrying. Playing with typical mild weather meanwhile.'
                 : 'loading…'}

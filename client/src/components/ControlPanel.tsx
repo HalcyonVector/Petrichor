@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
 import type { MixLayer } from '../audio/AudioEngine';
 import type { Preset } from '../types';
-import type { PresetSource } from '../lib/presetsStore';
+import type { StoredLocation } from '../lib/localSettings';
+import type { Area } from '../inputs/useArea';
 import { LocationPicker } from './LocationPicker';
 import { SLEEP_TIMER_OPTIONS, formatCountdown } from '../lib/sleepTimer';
 import { IconDownload, IconRecord, IconStopRecord } from './trayIcons';
@@ -48,7 +49,6 @@ interface ControlPanelProps {
   mix: Record<MixLayer, number>;
   onMixChange: (layer: MixLayer, value: number) => void;
   presets: Preset[];
-  presetsSource: PresetSource;
   presetName: string;
   onPresetNameChange: (v: string) => void;
   onSavePreset: () => void;
@@ -58,8 +58,9 @@ interface ControlPanelProps {
   onClearManual: () => void;
   onCopyShareLink: () => void;
   linkCopied: boolean;
-  locationLabel: string | null;
-  onSelectLocation: (lat: number, lon: number, label: string) => void;
+  chosenPlace: StoredLocation | null;
+  area: Area | null;
+  onSelectLocation: (place: StoredLocation) => void;
   onClearLocation: () => void;
   started: boolean;
   focus: boolean;
@@ -146,10 +147,10 @@ export function ControlPanel({
   section,
   simulate, onToggleSimulate, sim, onSimChange,
   mix, onMixChange,
-  presets, presetsSource, presetName, onPresetNameChange, onSavePreset, onLoadPreset, onDeletePreset,
+  presets, presetName, onPresetNameChange, onSavePreset, onLoadPreset, onDeletePreset,
   manualActive, onClearManual,
   onCopyShareLink, linkCopied,
-  locationLabel, onSelectLocation, onClearLocation,
+  chosenPlace, area, onSelectLocation, onClearLocation,
   started, focus, onFocusChange, sleepEndsAt, sleepMinutes, sleepRemainingMs, fading, onSetSleep,
   lowPowerSetting, lowPowerActive, onLowPowerChange,
   isRecording, recordingElapsed, recordingUrl, recordingError, onStartRecording, onStopRecording,
@@ -348,7 +349,7 @@ export function ControlPanel({
       )}
 
       {section === 'source' && !simulate && (
-        <LocationPicker locationLabel={locationLabel} onSelect={onSelectLocation} onClear={onClearLocation} />
+        <LocationPicker chosen={chosenPlace} area={area} onSelect={onSelectLocation} onClear={onClearLocation} />
       )}
 
       {section === 'sound' && (
@@ -374,7 +375,7 @@ export function ControlPanel({
         <div className="hud-card hud-card--wide">
           <h3>
             <span>Presets</span>
-            {presetsSource === 'local' && <span className="badge">offline · saved locally</span>}
+            <span className="badge">saved in this browser</span>
           </h3>
           <div className="preset-save-row">
             <input

@@ -10,7 +10,7 @@ function weather(overrides: Partial<WeatherSnapshot> = {}): WeatherSnapshot {
     windSpeedKmh: 5,
     weatherCode: 0,
     isDay: true,
-    source: 'client',
+    source: 'ip',
     ...overrides,
   };
 }
@@ -49,7 +49,7 @@ describe('weatherLabel without a reading', () => {
 
 describe('drizzle', () => {
   it('labels the light precipitation the sky already draws as rain', () => {
-    const base = { temperatureC: 20, cloudCoverPct: 80, windSpeedKmh: 5, weatherCode: 51, isDay: true, source: 'client' as const };
+    const base = { temperatureC: 20, cloudCoverPct: 80, windSpeedKmh: 5, weatherCode: 51, isDay: true, source: 'ip' as const };
     expect(weatherLabel({ ...base, precipitationMm: 0.08 })).toBe('DRIZZLE');
     expect(weatherLabel({ ...base, precipitationMm: 0.04 })).toBe('OVERCAST');
     expect(weatherLabel({ ...base, precipitationMm: 0.5 })).toBe('LIGHT RAIN');

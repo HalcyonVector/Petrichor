@@ -3,6 +3,7 @@ import type { MixLayer } from '../audio/AudioEngine';
 const VOLUME_KEY = 'ambient-weather-engine:volume';
 const MIX_KEY = 'ambient-weather-engine:mix';
 const LOCATION_KEY = 'ambient-weather-engine:location';
+const AREA_KEY = 'ambient-weather-engine:area';
 const ONBOARDED_KEY = 'ambient-weather-engine:onboarded';
 const MIX_LAYERS: MixLayer[] = ['pad', 'bass', 'arp', 'melody', 'hihat', 'drums', 'rain', 'nature'];
 
@@ -10,6 +11,8 @@ export interface StoredLocation {
   lat: number;
   lon: number;
   label: string;
+  /** Set when it came from the browser's own position rather than the city search. */
+  device?: boolean;
 }
 
 /** Small persisted-settings helpers: local-only, best-effort, never throw. A blocked or full
@@ -61,9 +64,9 @@ export function saveStoredMix(mix: Record<MixLayer, number>): void {
   }
 }
 
-export function loadStoredLocation(): StoredLocation | null {
+function loadPlace(key: string): StoredLocation | null {
   try {
-    const raw = localStorage.getItem(LOCATION_KEY);
+    const raw = localStorage.getItem(key);
     if (raw === null) return null;
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     const valid =
@@ -73,6 +76,24 @@ export function loadStoredLocation(): StoredLocation | null {
     return valid ? (parsed as unknown as StoredLocation) : null;
   } catch {
     return null;
+  }
+}
+
+/** A place the visitor chose (a searched city or their exact location). */
+export function loadStoredLocation(): StoredLocation | null {
+  return loadPlace(LOCATION_KEY);
+}
+
+/** The area last estimated from their connection. Kept apart, so it never outranks a choice. */
+export function loadStoredArea(): StoredLocation | null {
+  return loadPlace(AREA_KEY);
+}
+
+export function saveStoredArea(area: StoredLocation): void {
+  try {
+    localStorage.setItem(AREA_KEY, JSON.stringify(area));
+  } catch {
+    // quota exceeded or storage disabled; the next visit just looks it up first
   }
 }
 

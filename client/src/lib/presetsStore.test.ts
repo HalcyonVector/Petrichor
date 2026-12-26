@@ -17,79 +17,39 @@ const PARAMS: AmbientParams = {
   reverbWet: 0.4,
 };
 
-function stubUnreachableBackend() {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => {
-      throw new Error('network down');
-    }),
-  );
-}
+beforeEach(() => localStorage.clear());
+afterEach(() => vi.restoreAllMocks());
 
-beforeEach(() => {
-  localStorage.clear();
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
-describe('listPresets', () => {
-  it('returns server presets with source "server" when the backend responds', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => ({
-        ok: true,
-        json: async () => [{ name: 'a', params: PARAMS, savedAt: '2026-01-01T00:00:00.000Z' }],
-      })),
-    );
-
-    const { presets, source } = await listPresets();
-    expect(source).toBe('server');
-    expect(presets).toHaveLength(1);
+describe('presets', () => {
+  it('starts empty, and survives garbage in storage', () => {
+    expect(listPresets()).toEqual([]);
+    localStorage.setItem('ambient-weather-engine:presets', '{broken');
+    expect(listPresets()).toEqual([]);
+    localStorage.setItem('ambient-weather-engine:presets', '{"not":"a list"}');
+    expect(listPresets()).toEqual([]);
   });
 
-  it('falls back to localStorage (empty) when the backend is unreachable', async () => {
-    stubUnreachableBackend();
-
-    const { presets, source } = await listPresets();
-    expect(source).toBe('local');
-    expect(presets).toEqual([]);
-  });
-});
-
-describe('savePreset', () => {
-  it('saves to localStorage when the backend is unreachable, and listPresets picks it up', async () => {
-    stubUnreachableBackend();
-
-    const { preset, source } = await savePreset('rainy-night', PARAMS);
-    expect(source).toBe('local');
-    expect(preset.name).toBe('rainy-night');
-
-    const { presets } = await listPresets();
-    expect(presets.map((p) => p.name)).toEqual(['rainy-night']);
+  it('saves a preset that the next visit can read', () => {
+    savePreset([], 'rainy-night', PARAMS);
+    expect(listPresets().map((x) => x.name)).toEqual(['rainy-night']);
   });
 
-  it('overwrites a local preset saved again under the same name', async () => {
-    stubUnreachableBackend();
-
-    await savePreset('dup', { ...PARAMS, tempo: 60 });
-    await savePreset('dup', { ...PARAMS, tempo: 90 });
-
-    const { presets } = await listPresets();
-    expect(presets).toHaveLength(1);
-    expect(presets[0].params.tempo).toBe(90);
+  it('overwrites a preset saved again under the same name', () => {
+    const first = savePreset([], 'dup', { ...PARAMS, tempo: 60 });
+    savePreset(first, 'dup', { ...PARAMS, tempo: 90 });
+    expect(listPresets()).toHaveLength(1);
+    expect(listPresets()[0].params.tempo).toBe(90);
   });
-});
 
-describe('deletePreset', () => {
-  it('removes a locally-saved preset', async () => {
-    stubUnreachableBackend();
+  it('deletes a preset', () => {
+    deletePreset(savePreset([], 'temp', PARAMS), 'temp');
+    expect(listPresets()).toEqual([]);
+  });
 
-    await savePreset('temp', PARAMS);
-    await deletePreset('temp');
-
-    const { presets } = await listPresets();
-    expect(presets).toEqual([]);
+  it('still returns the new list when storage is blocked', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    expect(savePreset([], 'kept', PARAMS)).toHaveLength(1);
   });
 });
