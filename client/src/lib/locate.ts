@@ -1,8 +1,8 @@
 import type { StoredLocation } from './localSettings';
 
 const LOOKUP_TIMEOUT_MS = 3000;
-/** Smaller moves than this are lookup noise (neighbouring towns), not travel. */
-export const MOVED_KM = 25;
+/** Smaller moves than this are lookup noise (the same connection can land in a neighbouring town), not travel. */
+export const MOVED_KM = 50;
 
 /** Where the page opens when no lookup works and nothing is remembered. */
 export const DEFAULT_AREA: StoredLocation = { lat: 28.61, lon: 77.21, label: 'Delhi, India' };

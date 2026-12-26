@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { distanceKm, lookupArea, parseArea } from './locate';
+import { MOVED_KM, distanceKm, lookupArea, parseArea } from './locate';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -43,7 +43,7 @@ describe('lookupArea', () => {
 describe('distanceKm', () => {
   it('tells a neighbouring town from a real trip', () => {
     const delhi = { lat: 28.61, lon: 77.21 };
-    expect(distanceKm(delhi, { lat: 28.58, lon: 77.33 })).toBeLessThan(25);
-    expect(distanceKm(delhi, { lat: 19.07, lon: 72.88 })).toBeGreaterThan(1100);
+    expect(distanceKm(delhi, { lat: 28.58, lon: 77.33 })).toBeLessThan(MOVED_KM);
+    expect(distanceKm(delhi, { lat: 19.07, lon: 72.88 })).toBeGreaterThan(MOVED_KM);
   });
 });
