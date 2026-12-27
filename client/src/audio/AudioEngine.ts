@@ -151,6 +151,7 @@ export class AudioEngine {
   private build() {
     if (this.built) return;
     this.built = true;
+    // eslint-disable-next-line react-hooks/rules-of-hooks -- an audio function, not a React hook
     usePlaybackContext();
 
     // Safety limiter on the way out: thunder and stacked chords can spike, and
@@ -286,6 +287,7 @@ export class AudioEngine {
     this.cancelFade();
     // Unlock audio before building the graph, so nodes are created on a
     // running context (avoids Tone's "AudioContext is suspended" warnings).
+    // eslint-disable-next-line react-hooks/rules-of-hooks -- an audio function, not a React hook
     usePlaybackContext();
     await Tone.start();
     this.build();

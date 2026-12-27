@@ -190,6 +190,7 @@ export default function App() {
     if (mainRegionRef.current) mainRegionRef.current.inert = drawerOpen || immersive;
     if (immersive) immersiveRef.current?.focus();
     else immersiveToggleRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- focus must move only when the immersive view opens or closes
   }, [immersive]);
 
   useEffect(() => {
@@ -203,6 +204,7 @@ export default function App() {
     if (drawerOpen) drawerCloseRef.current?.focus();
     else drawerToggleRef.current?.focus();
     // Focus only follows the drawer; immersive mode manages its own focus below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- focus must move only when the drawer opens or closes
   }, [drawerOpen]);
 
   useEffect(() => {
