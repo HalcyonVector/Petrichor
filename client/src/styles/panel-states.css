@@ -1,0 +1,244 @@
+/* ============ Error fallback ============ */
+
+.error-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background: #05070c;
+  color: var(--ink);
+}
+
+.error-fallback-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  margin: 0;
+}
+
+.error-fallback-body {
+  color: var(--ink-dim);
+  font-size: 14px;
+  max-width: 360px;
+  margin: 0 0 8px;
+}
+
+/* Session card: focus mode + sleep timer */
+.session-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.session-row + .session-row {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.session-label {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.session-hint {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-dim);
+}
+
+.sleep-options .segmented-btn {
+  padding: 6px 11px;
+}
+
+.segmented-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.segmented-btn:disabled:hover:not(.segmented-btn--active) {
+  background: transparent;
+  color: var(--ink-dim);
+}
+
+/* The generic button:hover rule outranks .segmented-btn--active, which turned
+   a selected segment grey while hovered. Keep the selected state brass. */
+.segmented-btn--active:hover:not(:disabled) {
+  background: var(--brass);
+  color: #1a1206;
+}
+
+/* ============ Sky reacting to the music (see sky/useSkyReactions.ts) ============ */
+
+.sky-body-pulse {
+  position: absolute;
+  inset: -70%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 228, 170, 0.55) 0%,
+    rgba(255, 210, 140, 0.18) 40%,
+    transparent 68%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sky-chord-wash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sky-chord-wash[data-tone='warm'] {
+  background: radial-gradient(ellipse at 50% 100%, rgba(255, 190, 110, 0.9), transparent 70%);
+}
+
+.sky-chord-wash[data-tone='cool'] {
+  background: radial-gradient(ellipse at 50% 100%, rgba(120, 150, 255, 0.9), transparent 70%);
+}
+
+/* ============ Now playing: place, chord, key change ============ */
+
+.tray-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 22px;
+  margin-bottom: 6px;
+}
+
+.tray-place {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  opacity: 0.75;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tray-chord {
+  flex-shrink: 0;
+  min-width: 34px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 197, 104, 0.35);
+  background: rgba(242, 197, 104, 0.1);
+  color: #f2d39a;
+  font-family: var(--font-display);
+  font-size: 14px;
+  text-align: center;
+  animation: chord-in 0.9s ease;
+}
+
+@keyframes chord-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tray-meta-key--changed {
+  animation: key-flash 3s ease;
+}
+
+@keyframes key-flash {
+  0% {
+    color: var(--brass);
+    text-shadow: 0 0 10px rgba(242, 197, 104, 0.7);
+  }
+  100% {
+    color: inherit;
+    text-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tray-chord,
+  .tray-meta-key--changed {
+    animation: none;
+  }
+}
+
+/* ============ Studio tabs ============ */
+
+.studio-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-top: -8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.studio-tab {
+  flex: 1;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 10px;
+}
+
+.studio-tab:hover:not(.studio-tab--active) {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+}
+
+.studio-tab--active,
+.studio-tab--active:hover:not(:disabled) {
+  background: var(--brass);
+  color: #1a1206;
+  font-weight: 600;
+}
+
+/* Space-bar hint under the tray, only where there's a keyboard to press it. */
+.tray-hint {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  opacity: 0.6;
+}
+
+.tray-hint kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  margin: 0 2px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  font-family: inherit;
+  font-size: 10px;
+}
+
+@media (hover: none) {
+  .tray-hint {
+    display: none;
+  }
+}

@@ -1,0 +1,298 @@
+:root {
+  --brass: #c9902f;
+  --brass-soft: rgba(201, 144, 47, 0.35);
+  --ink: #eceef2;
+  --ink-dim: #b7bccb;
+  --ink-faint: #7b8093;
+  --glass-bg: rgba(15, 17, 26, 0.55);
+  --glass-bg-strong: rgba(10, 11, 16, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', monospace;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* This app renders one deliberate visual world — a real sky — so it
+   commits to a single dark presentation rather than following the
+   viewer's light/dark preference; a light mode would fight the point. */
+
+.app {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  color: var(--ink);
+}
+
+/* ============ Sky background ============ */
+
+.sky-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  transition: background 3s ease;
+}
+
+.sky-stars {
+  position: absolute;
+  inset: 0;
+  transition: opacity 3s ease;
+}
+
+.sky-star {
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+  animation: sky-twinkle 4.5s ease-in-out infinite;
+}
+
+@keyframes sky-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.sky-cloud {
+  position: absolute;
+  height: 7vw;
+  max-height: 80px;
+  min-height: 34px;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.9),
+    rgba(255, 255, 255, 0) 70%
+  );
+  filter: blur(6px);
+  animation-name: sky-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+@keyframes sky-drift {
+  from {
+    transform: translateX(-6vw);
+  }
+  to {
+    transform: translateX(6vw);
+  }
+}
+
+.sky-body {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition:
+    left 4s linear,
+    top 4s linear,
+    opacity 3s ease;
+}
+
+.sky-body--sun {
+  background: radial-gradient(circle at 35% 32%, #fff6dc, #ffd27a 55%, #f2a93c 100%);
+}
+
+.sky-body--moon {
+  width: 48px;
+  height: 48px;
+  background: transparent;
+}
+
+/* The moon is drawn at its real phase (lib/moon.ts): the lit part over a
+   faint earthshine disc, so the dark side still reads as a moon. */
+.sky-moon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sky-moon-earthshine {
+  fill: rgba(190, 200, 225, 0.12);
+}
+
+.sky-rain {
+  position: absolute;
+  inset: 0;
+}
+
+.sky-raindrop {
+  position: absolute;
+  top: -30px;
+  width: 1px;
+  background: linear-gradient(to bottom, rgba(159, 180, 216, 0), rgba(159, 180, 216, 0.6));
+  animation-name: sky-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes sky-fall {
+  to {
+    transform: translateY(110vh);
+  }
+}
+
+.sky-snow {
+  position: absolute;
+  inset: 0;
+}
+
+.sky-snowflake {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  filter: blur(0.3px);
+  animation-name: sky-snow-fall;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes sky-snow-fall {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(14px, 25vh);
+  }
+  50% {
+    transform: translate(-10px, 50vh);
+  }
+  75% {
+    transform: translate(12px, 75vh);
+  }
+  100% {
+    transform: translate(0, 105vh);
+  }
+}
+
+.sky-lightning {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  animation: sky-flash 0.6s ease-out;
+}
+
+@keyframes sky-flash {
+  0% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.85;
+  }
+  18% {
+    opacity: 0.15;
+  }
+  30% {
+    opacity: 0.6;
+  }
+  45% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.sky-horizon-glow {
+  position: absolute;
+  bottom: 0;
+  width: 60vw;
+  max-width: 640px;
+  height: 40vh;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at center bottom,
+    rgba(255, 176, 110, 0.55),
+    rgba(255, 176, 110, 0) 72%
+  );
+  filter: blur(4px);
+  transition:
+    opacity 3s ease,
+    left 4s linear;
+  pointer-events: none;
+}
+
+.sky-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20vh;
+  width: 100%;
+  display: block;
+  transition: fill 3s ease;
+}
+
+.sky-horizon-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42vh;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+
+.sky-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sky-particle {
+  position: absolute;
+  bottom: -2vh;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  animation-name: sky-float;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes sky-float {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.5;
+  }
+  88% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(var(--drift, 20px), -115vh);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-star,
+  .sky-cloud,
+  .sky-raindrop,
+  .sky-particle,
+  .sky-snowflake {
+    animation: none !important;
+  }
+  .sky-particle {
+    display: none;
+  }
+  .sky-lightning {
+    display: none !important;
+  }
+  .sky-body {
+    transition: none;
+  }
+}

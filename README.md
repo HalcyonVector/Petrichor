@@ -234,6 +234,7 @@ ambient-weather-engine/
             ├── ImmersiveOverlay.tsx  # immersive view: large chord/key over the sky
             ├── HorizonBand.tsx       # immersive visualizer: aurora band on the horizon
             ├── ControlPanel.tsx      # Studio drawer: session (focus, sleep), simulate sliders, mixer, presets
+            ├── ControlIcons.tsx      # its icons
             ├── LocationPicker.tsx    # exact location and city search, inside the Studio drawer
             ├── StatusPanel.tsx       # compact input/parameter readout, inside the drawer
             ├── Visualizer.tsx

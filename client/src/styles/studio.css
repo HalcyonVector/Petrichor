@@ -1,0 +1,375 @@
+/* ============ Refined tray: REC badge ============ */
+
+.tray-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.tray-rec-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 90, 90, 0.5);
+  background: rgba(255, 75, 75, 0.16);
+  color: #ffc4c4;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tray-rec-badge:hover:not(:disabled) {
+  background: rgba(255, 75, 75, 0.26);
+}
+
+.tray-rec-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff5a5a;
+  animation: rec-blink 1.2s ease-in-out infinite;
+}
+
+@keyframes rec-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ============ Studio: Record tab ============ */
+
+.record-explainer {
+  margin: 0 0 16px;
+  max-width: 60ch;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-dim);
+}
+
+.record-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.record-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 110, 110, 0.45);
+  background: rgba(255, 75, 75, 0.12);
+  color: #ffd2d2;
+  font-weight: 500;
+}
+
+.record-btn svg {
+  color: #ff6b6b;
+}
+
+.record-btn:hover:not(:disabled) {
+  background: rgba(255, 75, 75, 0.22);
+}
+
+.record-btn--live {
+  background: rgba(255, 75, 75, 0.24);
+  border-color: rgba(255, 90, 90, 0.7);
+  animation: tray-pulse 1.4s ease-in-out infinite;
+}
+
+.record-status {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.record-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--brass);
+  color: #1a1206;
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.record-error {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: #ff9b9b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tray-rec-dot,
+  .record-btn--live {
+    animation: none;
+  }
+}
+
+.studio-panel .drawer-footnote {
+  margin: 0;
+}
+
+/* Seasonal tint (lib/seasons.ts): faintly cooler in winter, warmer in summer. */
+.sky-season {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  transition: opacity 6s ease;
+}
+
+.sky-season[data-season='winter'] {
+  background: linear-gradient(180deg, rgba(150, 185, 235, 1), rgba(200, 215, 240, 1));
+}
+
+.sky-season[data-season='summer'] {
+  background: linear-gradient(180deg, rgba(255, 200, 130, 1), rgba(255, 160, 110, 1));
+}
+
+/* ============ Low-power visuals (Studio → Sound) ============ */
+
+.app--lowpower .tray,
+.app--lowpower .onboarding-hint {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(22, 26, 38, 0.94);
+}
+
+.app--lowpower .drawer {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgb(16, 19, 28);
+}
+
+.app--lowpower .drawer-backdrop {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(4, 6, 12, 0.6);
+}
+
+.app--lowpower .sky-star,
+.app--lowpower .sky-cloud,
+.app--lowpower .sky-aurora-band,
+.app--lowpower .sky-fog-bank,
+.app--lowpower .sky-reflection,
+.app--lowpower .tray-chord,
+.app--lowpower .immersive-chord {
+  animation: none !important;
+}
+
+.app--lowpower .sky-particles,
+.app--lowpower .sky-ripple {
+  display: none;
+}
+
+/* ============ Studio: one type system and steadier layout ============
+   Sans for every control, label and value; small spaced capitals only for
+   section headings; the serif only for the "Studio" title. Scoped to the
+   Studio so the tray keeps its instrument-style mono readout. */
+
+.drawer {
+  font-size: 14px;
+}
+
+.drawer .drawer-close,
+.drawer .studio-tab,
+.drawer .preset-save-row input[type='text'],
+.drawer .preset-save-row button,
+.drawer .share-link-btn,
+.drawer .record-status,
+.drawer .sim-sliders label span,
+.drawer .mixer-sliders label span,
+.drawer .sim-sliders label b,
+.drawer .mixer-sliders label b,
+.drawer .status-panel dt {
+  font-family: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.drawer .hud-card > h3 {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  margin-bottom: 14px;
+}
+
+.drawer .drawer-close {
+  /* Its header row uses the serif for the title; the button shouldn't. */
+  font-family: var(--font-ui);
+  font-size: 13px;
+  padding: 6px 14px;
+}
+
+.drawer .studio-tab {
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 9px 10px;
+}
+
+.drawer .studio-tab--active {
+  font-weight: 600;
+}
+
+/* Inputs and their pill buttons */
+.drawer .preset-save-row input[type='text'] {
+  font-size: 14px;
+}
+
+.drawer .preset-save-row button {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 18px;
+}
+
+.drawer .share-link-btn {
+  font-size: 13px;
+  padding: 10px 14px;
+}
+
+/* Sliders: sentence-case labels, tabular values */
+.drawer .sim-sliders label span,
+.drawer .mixer-sliders label span {
+  font-size: 12.5px;
+  color: var(--ink-dim);
+}
+
+.drawer .sim-sliders label b,
+.drawer .mixer-sliders label b {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Live status: a quiet line instead of a dashed box */
+.drawer .live-status {
+  margin-top: 14px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 13px;
+}
+
+/* Location */
+.drawer .location-hint {
+  font-style: normal;
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+
+.drawer .location-active {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.drawer .location-results {
+  margin-top: 12px;
+  gap: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.drawer .location-results li + li {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.drawer .location-result-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.drawer .location-result-btn:hover:not(:disabled),
+.drawer .location-result-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.location-result-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.location-result-detail {
+  font-size: 12.5px;
+  color: var(--ink-faint);
+}
+
+/* Readout: label column aligned to the values' baseline */
+.drawer .status-panel dl {
+  grid-template-columns: 112px 1fr;
+  gap: 9px 14px;
+  align-items: baseline;
+  font-size: 13.5px;
+}
+
+.drawer .status-panel dt {
+  font-size: 12.5px;
+  padding-top: 0;
+  color: var(--ink-faint);
+}
+
+.drawer .status-panel dd {
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+/* Record */
+.drawer .record-explainer {
+  max-width: none;
+  font-size: 13.5px;
+}
+
+.drawer .record-status {
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+
+.drawer .record-btn:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-faint);
+}
+
+.drawer .record-btn:disabled svg {
+  color: var(--ink-faint);
+}
+
+/* Layout: Sound shows its two cards side by side as grid items; on Source
+   the controls and the readout are two independent columns, so a card
+   growing (search results) never stretches or shifts the other side. */
+.studio-panel > .control-panel--source,
+.studio-panel > .status-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.studio-panel {
+  align-items: start;
+}
