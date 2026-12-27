@@ -36,7 +36,9 @@ router.get('/', async (_req, res) => {
 router.post('/', async (req, res) => {
   const { name, params } = req.body ?? {};
   if (!name || typeof name !== 'string' || !params || typeof params !== 'object') {
-    return res.status(400).json({ error: 'invalid_body', message: 'Expected { name: string, params: object }' });
+    return res
+      .status(400)
+      .json({ error: 'invalid_body', message: 'Expected { name: string, params: object }' });
   }
 
   const presets = await readPresets();

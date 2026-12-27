@@ -77,7 +77,8 @@ export function Visualizer({ analyser, active, lowPower = false }: VisualizerPro
         for (let i = 0; i < POINTS; i++) {
           const x = i / (POINTS - 1);
           const envelope = Math.sin(Math.PI * x); // taper to the edges
-          ys[i] = envelope * 0.18 * Math.sin(x * Math.PI * 3 + t * 0.8) * (0.7 + 0.3 * Math.sin(t * 0.5));
+          ys[i] =
+            envelope * 0.18 * Math.sin(x * Math.PI * 3 + t * 0.8) * (0.7 + 0.3 * Math.sin(t * 0.5));
         }
       }
 

@@ -1,0 +1,7 @@
+# Built output, generated themes, saved data and prose are left exactly as written.
+dist/
+public/
+*.d.ts
+*.json
+*.md
+*.html

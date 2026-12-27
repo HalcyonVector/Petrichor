@@ -14,7 +14,11 @@ const TYPING_MAX_KEYS_PER_SEC = 6; // normalization ceiling for "fast typing"
  * simulation of real system load.
  */
 export function useActivity(overrideActivity: number | null): ActivitySnapshot {
-  const [snapshot, setSnapshot] = useState<ActivitySnapshot>({ activity: 0.2, typingRate: 0, idle: false });
+  const [snapshot, setSnapshot] = useState<ActivitySnapshot>({
+    activity: 0.2,
+    typingRate: 0,
+    idle: false,
+  });
   const activityRef = useRef(0.2);
   const keyTimestamps = useRef<number[]>([]);
   const idleRef = useRef(false);

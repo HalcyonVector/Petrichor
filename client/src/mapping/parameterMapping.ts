@@ -62,8 +62,12 @@ export function mapInputsToParams(inputs: LiveInputs): AmbientParams {
   // Moonlight: at night a full moon lifts the tone a little, a new moon
   // darkens it, both fading out as cloud hides the sky.
   const moonlight =
-    moonPhase === undefined ? 0 : night * (moonIllumination(moonPhase) - 0.5) * 0.14 * (1 - cloudCoverPct / 100);
-  const brightness = clamp(brightnessFromTime - (cloudCoverPct / 100) * 0.45 + moonlight - season * 0.08);
+    moonPhase === undefined
+      ? 0
+      : night * (moonIllumination(moonPhase) - 0.5) * 0.14 * (1 - cloudCoverPct / 100);
+  const brightness = clamp(
+    brightnessFromTime - (cloudCoverPct / 100) * 0.45 + moonlight - season * 0.08,
+  );
 
   const warmth = clamp(0.3 + (temperatureC - 5) / 40);
   const padVoices = 3 + Math.round(warmth * 2.5);
@@ -81,7 +85,10 @@ export function mapInputsToParams(inputs: LiveInputs): AmbientParams {
   // while it snows.
   const weatherCode = weather?.weatherCode ?? 0;
   const dry = precipitationMm < 0.05;
-  const crickets = dry && temperatureC >= 15 ? clamp((night - 0.55) / 0.3) * clamp(0.3 + (temperatureC - 15) / 10) : 0;
+  const crickets =
+    dry && temperatureC >= 15
+      ? clamp((night - 0.55) / 0.3) * clamp(0.3 + (temperatureC - 15) / 10)
+      : 0;
   const dawn = Math.max(0, 1 - Math.abs(hour - 6.5) / 2);
   const dusk = Math.max(0, 1 - Math.abs(hour - 18.5) / 1.5) * 0.4;
   const birds = temperatureC > -2 ? Math.max(dawn, dusk) * (precipitationMm > 0.5 ? 0.3 : 1) : 0;
@@ -89,7 +96,9 @@ export function mapInputsToParams(inputs: LiveInputs): AmbientParams {
 
   const windModulation = clamp(windSpeedKmh / 40);
 
-  const arpDensity = clamp(0.06 + activity.activity * 0.55 + activity.typingRate * 0.25 - season * 0.08);
+  const arpDensity = clamp(
+    0.06 + activity.activity * 0.55 + activity.typingRate * 0.25 - season * 0.08,
+  );
 
   const reverbWet = clamp(lerp(0.22, 0.55, night) + season * 0.1);
 

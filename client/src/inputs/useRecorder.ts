@@ -19,7 +19,11 @@ function pickMimeType(): string | undefined {
  * Nothing is ever uploaded; this is purely local capture + browser download.
  */
 export function useRecorder(getStream: () => MediaStream | null) {
-  const [state, setState] = useState<RecorderState>({ isRecording: false, recordingUrl: null, error: null });
+  const [state, setState] = useState<RecorderState>({
+    isRecording: false,
+    recordingUrl: null,
+    error: null,
+  });
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<BlobPart[]>([]);
   const urlRef = useRef<string | null>(null);

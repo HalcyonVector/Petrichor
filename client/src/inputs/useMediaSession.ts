@@ -12,7 +12,12 @@ export interface MediaSessionInfo {
  * screen locks or the tab is backgrounded, not just from inside the page.
  * A no-op on browsers without the Media Session API.
  */
-export function useMediaSession(started: boolean, info: MediaSessionInfo, onPlay: () => void, onPause: () => void) {
+export function useMediaSession(
+  started: boolean,
+  info: MediaSessionInfo,
+  onPlay: () => void,
+  onPause: () => void,
+) {
   useEffect(() => {
     if (!('mediaSession' in navigator)) return;
     navigator.mediaSession.metadata = new MediaMetadata({

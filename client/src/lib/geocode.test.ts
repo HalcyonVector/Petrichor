@@ -20,7 +20,13 @@ describe('searchCities', () => {
         ok: true,
         json: async () => ({
           results: [
-            { name: 'Kyoto', country: 'Japan', admin1: 'Kyoto Prefecture', latitude: 35.0116, longitude: 135.7681 },
+            {
+              name: 'Kyoto',
+              country: 'Japan',
+              admin1: 'Kyoto Prefecture',
+              latitude: 35.0116,
+              longitude: 135.7681,
+            },
           ],
         }),
       })),
@@ -28,7 +34,13 @@ describe('searchCities', () => {
 
     const results = await searchCities('Kyoto');
     expect(results).toEqual([
-      { name: 'Kyoto', country: 'Japan', admin1: 'Kyoto Prefecture', latitude: 35.0116, longitude: 135.7681 },
+      {
+        name: 'Kyoto',
+        country: 'Japan',
+        admin1: 'Kyoto Prefecture',
+        latitude: 35.0116,
+        longitude: 135.7681,
+      },
     ]);
   });
 
@@ -41,19 +53,30 @@ describe('searchCities', () => {
   });
 
   it('throws when the upstream API fails, for the caller to handle', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 500 })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, status: 500 })),
+    );
     await expect(searchCities('Kyoto')).rejects.toThrow();
   });
 });
 
 describe('formatCityLabel', () => {
   it('joins name, admin1, and country', () => {
-    expect(formatCityLabel({ name: 'Kyoto', admin1: 'Kyoto Prefecture', country: 'Japan', latitude: 0, longitude: 0 })).toBe(
-      'Kyoto, Kyoto Prefecture, Japan',
-    );
+    expect(
+      formatCityLabel({
+        name: 'Kyoto',
+        admin1: 'Kyoto Prefecture',
+        country: 'Japan',
+        latitude: 0,
+        longitude: 0,
+      }),
+    ).toBe('Kyoto, Kyoto Prefecture, Japan');
   });
 
   it('skips a missing admin1', () => {
-    expect(formatCityLabel({ name: 'Reykjavik', country: 'Iceland', latitude: 0, longitude: 0 })).toBe('Reykjavik, Iceland');
+    expect(
+      formatCityLabel({ name: 'Reykjavik', country: 'Iceland', latitude: 0, longitude: 0 }),
+    ).toBe('Reykjavik, Iceland');
   });
 });

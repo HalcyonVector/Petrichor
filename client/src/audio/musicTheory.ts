@@ -15,7 +15,12 @@ const SCALE_INTERVALS: Record<ScaleName, number[]> = {
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
 /** Resolves a scale degree (can exceed the scale length, wraps with octave shift) to a MIDI note. */
-export function scaleDegreeToMidi(root: number, scale: ScaleName, degree: number, octaveOffset = 0): number {
+export function scaleDegreeToMidi(
+  root: number,
+  scale: ScaleName,
+  degree: number,
+  octaveOffset = 0,
+): number {
   const intervals = SCALE_INTERVALS[scale];
   const len = intervals.length;
   const octave = Math.floor(degree / len) + octaveOffset;
@@ -49,7 +54,11 @@ export function randomWalkDegree(current: number, span: [number, number] = [0, 6
   return next;
 }
 
-export function pickWeighted<T>(options: T[], weights: number[], rand: () => number = Math.random): T {
+export function pickWeighted<T>(
+  options: T[],
+  weights: number[],
+  rand: () => number = Math.random,
+): T {
   const total = weights.reduce((a, b) => a + b, 0);
   let r = rand() * total;
   for (let i = 0; i < options.length; i++) {
@@ -65,21 +74,62 @@ export function pickWeighted<T>(options: T[], weights: number[], rand: () => num
 // diminished vii is kept rare. No entry repeats its own chord, so the
 // harmony always moves when a new chord is due.
 const CHORD_TRANSITIONS: Record<number, [number, number][]> = {
-  0: [[3, 3], [4, 2], [5, 3], [1, 2], [2, 1]],
-  1: [[4, 5], [3, 1], [5, 1], [6, 0.3]],
-  2: [[5, 4], [3, 3], [1, 1]],
-  3: [[4, 4], [0, 3], [1, 2], [5, 1]],
-  4: [[0, 6], [5, 3], [3, 1]],
-  5: [[3, 4], [1, 3], [4, 2], [2, 1]],
-  6: [[0, 5], [2, 1]],
+  0: [
+    [3, 3],
+    [4, 2],
+    [5, 3],
+    [1, 2],
+    [2, 1],
+  ],
+  1: [
+    [4, 5],
+    [3, 1],
+    [5, 1],
+    [6, 0.3],
+  ],
+  2: [
+    [5, 4],
+    [3, 3],
+    [1, 1],
+  ],
+  3: [
+    [4, 4],
+    [0, 3],
+    [1, 2],
+    [5, 1],
+  ],
+  4: [
+    [0, 6],
+    [5, 3],
+    [3, 1],
+  ],
+  5: [
+    [3, 4],
+    [1, 3],
+    [4, 2],
+    [2, 1],
+  ],
+  6: [
+    [0, 5],
+    [2, 1],
+  ],
 };
 
 // A calmer subset for focus mode: only the stable I, IV and vi chords, so the
 // harmony drifts gently instead of building and resolving tension.
 const FOCUS_TRANSITIONS: Record<number, [number, number][]> = {
-  0: [[3, 3], [5, 2]],
-  3: [[0, 3], [5, 1]],
-  5: [[3, 2], [0, 2]],
+  0: [
+    [3, 3],
+    [5, 2],
+  ],
+  3: [
+    [0, 3],
+    [5, 1],
+  ],
+  5: [
+    [3, 2],
+    [0, 2],
+  ],
 };
 
 /**
@@ -88,7 +138,11 @@ const FOCUS_TRANSITIONS: Record<number, [number, number][]> = {
  * random. Out-of-range input is wrapped into 0..6 first. In focus mode only
  * I, IV and vi are used.
  */
-export function nextChordDegree(current: number, rand: () => number = Math.random, focus = false): number {
+export function nextChordDegree(
+  current: number,
+  rand: () => number = Math.random,
+  focus = false,
+): number {
   const table = focus ? FOCUS_TRANSITIONS : CHORD_TRANSITIONS;
   const wrapped = ((Math.round(current) % 7) + 7) % 7;
   const options = table[wrapped] ?? table[0];
@@ -118,7 +172,11 @@ export function keyName(midi: number): string {
 }
 
 /** Triad quality from its stacked thirds: '' major, 'm' minor, 'dim', 'aug'. */
-export function triadQuality(root: number, scale: ScaleName, degree: number): '' | 'm' | 'dim' | 'aug' {
+export function triadQuality(
+  root: number,
+  scale: ScaleName,
+  degree: number,
+): '' | 'm' | 'dim' | 'aug' {
   const [a, b, c] = buildChord(root, scale, degree, 3);
   const third = b - a;
   const fifth = c - a;

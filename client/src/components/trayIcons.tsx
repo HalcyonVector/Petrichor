@@ -63,7 +63,11 @@ export function IconExpand() {
 export function IconPlay() {
   return (
     <svg {...BASE} width={18} height={18}>
-      <path d="M5.2 3.6v8.8a.6.6 0 0 0 .92.5l6.9-4.4a.6.6 0 0 0 0-1L6.12 3.1a.6.6 0 0 0-.92.5Z" fill="currentColor" stroke="none" />
+      <path
+        d="M5.2 3.6v8.8a.6.6 0 0 0 .92.5l6.9-4.4a.6.6 0 0 0 0-1L6.12 3.1a.6.6 0 0 0-.92.5Z"
+        fill="currentColor"
+        stroke="none"
+      />
     </svg>
   );
 }

@@ -2,7 +2,14 @@ import * as Tone from 'tone';
 import { drumHitsForStep } from './drumPattern';
 import { generatePhrase } from './melody';
 import { NatureVoices } from './NatureVoices';
-import { buildChord, chordName, midiToNoteName, triadQuality, nextChordDegree, scaleDegreeToMidi } from './musicTheory';
+import {
+  buildChord,
+  chordName,
+  midiToNoteName,
+  triadQuality,
+  nextChordDegree,
+  scaleDegreeToMidi,
+} from './musicTheory';
 import type { ScaleName } from '../types';
 import type { AmbientParams } from '../types';
 
@@ -83,7 +90,16 @@ export class AudioEngine {
   // the middle of a phrase and the arp always agrees with the pad.
   private harmonyScale: ScaleName = DEFAULT_PARAMS.scaleMode;
   private harmonyRoot = DEFAULT_PARAMS.rootNote + DEFAULT_PARAMS.octaveShift * 12;
-  private mixLevels: Record<MixLayer, number> = { pad: 1, bass: 1, arp: 1, melody: 1, hihat: 1, drums: 1, rain: 1, nature: 1 };
+  private mixLevels: Record<MixLayer, number> = {
+    pad: 1,
+    bass: 1,
+    arp: 1,
+    melody: 1,
+    hihat: 1,
+    drums: 1,
+    rain: 1,
+    nature: 1,
+  };
 
   private master!: Tone.Gain;
   private limiter!: Tone.Limiter;
@@ -176,7 +192,14 @@ export class AudioEngine {
       oscillator: { type: 'sine' },
       envelope: { attack: 2, decay: 1, sustain: 0.8, release: 5 },
       filter: { type: 'lowpass', frequency: 500, rolloff: -12 },
-      filterEnvelope: { attack: 2, decay: 1, sustain: 0.9, release: 5, baseFrequency: 80, octaves: 2 },
+      filterEnvelope: {
+        attack: 2,
+        decay: 1,
+        sustain: 0.9,
+        release: 5,
+        baseFrequency: 80,
+        octaves: 2,
+      },
     });
     this.bassSynth.connect(this.reverb);
 
@@ -281,7 +304,13 @@ export class AudioEngine {
     this.drumLoop?.dispose();
     this.natureLoop?.dispose();
     this.windLoop?.dispose();
-    this.padLoop = this.arpLoop = this.hihatLoop = this.drumLoop = this.natureLoop = this.windLoop = undefined;
+    this.padLoop =
+      this.arpLoop =
+      this.hihatLoop =
+      this.drumLoop =
+      this.natureLoop =
+      this.windLoop =
+        undefined;
     this.started = false;
   }
 
@@ -512,7 +541,8 @@ export class AudioEngine {
       // Focus mode also holds each chord for twice as long on average.
       const holdChord = this.focus && !harmonyChanged && Math.random() < 0.5;
       if (harmonyChanged) this.chordDegree = 0;
-      else if (!holdChord) this.chordDegree = nextChordDegree(this.chordDegree, Math.random, this.focus);
+      else if (!holdChord)
+        this.chordDegree = nextChordDegree(this.chordDegree, Math.random, this.focus);
       const root = this.harmonyRoot;
       const scale = this.harmonyScale;
       const chordSize = Math.max(3, Math.min(6, Math.round(this.params.padVoices)));
@@ -572,16 +602,24 @@ export class AudioEngine {
     // snow bell, in proportion to how much the weather and time call for.
     this.natureLoop = new Tone.Loop((time) => {
       const { crickets = 0, birds = 0, snowShimmer = 0 } = this.params;
-      if (crickets > 0 && Math.random() < crickets * 0.45) this.nature.chirp(time + Math.random() * 0.2);
-      if (birds > 0 && Math.random() < birds * 0.3) this.nature.birdCall(time + Math.random() * 0.3);
+      if (crickets > 0 && Math.random() < crickets * 0.45)
+        this.nature.chirp(time + Math.random() * 0.2);
+      if (birds > 0 && Math.random() < birds * 0.3)
+        this.nature.birdCall(time + Math.random() * 0.3);
       if (snowShimmer > 0 && Math.random() < snowShimmer * 0.3) {
         const bellRoot = 72 + (((this.harmonyRoot % 12) + 12) % 12);
         const offset = [0, 2, 4, 7][Math.floor(Math.random() * 4)];
-        this.nature.bellNote(midiToNoteName(scaleDegreeToMidi(bellRoot, this.harmonyScale, this.chordDegree + offset)), time);
+        this.nature.bellNote(
+          midiToNoteName(scaleDegreeToMidi(bellRoot, this.harmonyScale, this.chordDegree + offset)),
+          time,
+        );
       }
     }, '4n').start(0);
 
-    this.windLoop = new Tone.Loop((time) => this.nature.windBar(time, this.params.windModulation), '1m').start(0);
+    this.windLoop = new Tone.Loop(
+      (time) => this.nature.windBar(time, this.params.windModulation),
+      '1m',
+    ).start(0);
   }
 
   /**
@@ -591,7 +629,9 @@ export class AudioEngine {
   triggerHorizonSwell(kind: 'sunrise' | 'sunset') {
     if (!this.built || !this.started) return;
     const degree = kind === 'sunrise' ? 0 : this.chordDegree;
-    const notes = buildChord(this.harmonyRoot + 12, this.harmonyScale, degree, 4).map(midiToNoteName);
+    const notes = buildChord(this.harmonyRoot + 12, this.harmonyScale, degree, 4).map(
+      midiToNoteName,
+    );
     this.nature.swell(notes, Tone.now() + 0.1);
   }
 
@@ -609,7 +649,12 @@ export class AudioEngine {
     for (const note of generatePhrase(this.chordDegree)) {
       const midi = scaleDegreeToMidi(melodyRoot, scale, note.degree);
       const at = time + note.step * sixteenth;
-      this.lead.triggerAttackRelease(midiToNoteName(midi), note.length * sixteenth * 0.92, at, note.velocity);
+      this.lead.triggerAttackRelease(
+        midiToNoteName(midi),
+        note.length * sixteenth * 0.92,
+        at,
+        note.velocity,
+      );
       this.emit({ type: 'note' }, at);
     }
   }
@@ -622,10 +667,32 @@ export class AudioEngine {
       this.recordingDestination = undefined;
     }
     [
-      this.master, this.limiter, this.analyser, this.reverb, this.padFilter, this.filterLfo, this.panLfo, this.panner,
-      this.padSynth, this.bassSynth, this.arpSynth, this.lead, this.leadVibrato, this.leadFilter, this.leadDelay, this.hihat, this.kick, this.kickFilter, this.rim, this.rimFilter,
-      this.rainNoise, this.rainFilter, this.rainGain, this.nature,
-      this.thunderSynth, this.thunderFilter,
+      this.master,
+      this.limiter,
+      this.analyser,
+      this.reverb,
+      this.padFilter,
+      this.filterLfo,
+      this.panLfo,
+      this.panner,
+      this.padSynth,
+      this.bassSynth,
+      this.arpSynth,
+      this.lead,
+      this.leadVibrato,
+      this.leadFilter,
+      this.leadDelay,
+      this.hihat,
+      this.kick,
+      this.kickFilter,
+      this.rim,
+      this.rimFilter,
+      this.rainNoise,
+      this.rainFilter,
+      this.rainGain,
+      this.nature,
+      this.thunderSynth,
+      this.thunderFilter,
     ].forEach((node) => node?.dispose());
     this.built = false;
     this.appliedPadTone = '';

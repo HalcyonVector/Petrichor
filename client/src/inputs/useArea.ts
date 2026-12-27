@@ -47,7 +47,9 @@ export function useArea(enabled: boolean): Area | null {
       failures = 0;
       lastSuccess = Date.now();
       setArea((prev) =>
-        prev && prev.source === 'ip' && distanceKm(prev, found) < MOVED_KM ? prev : { ...found, source: 'ip' },
+        prev && prev.source === 'ip' && distanceKm(prev, found) < MOVED_KM
+          ? prev
+          : { ...found, source: 'ip' },
       );
     }
 

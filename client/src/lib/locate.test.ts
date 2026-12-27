@@ -3,7 +3,13 @@ import { MOVED_KM, distanceKm, lookupArea, parseArea } from './locate';
 
 afterEach(() => vi.unstubAllGlobals());
 
-const NOIDA = { latitude: '28.58191', longitude: '77.32673', city: 'Noida', region: 'Uttar Pradesh', country: 'India' };
+const NOIDA = {
+  latitude: '28.58191',
+  longitude: '77.32673',
+  city: 'Noida',
+  region: 'Uttar Pradesh',
+  country: 'India',
+};
 const reply = (body: unknown, ok = true) => ({ ok, json: async () => body });
 
 describe('parseArea', () => {
@@ -17,7 +23,8 @@ describe('parseArea', () => {
   });
 
   it('rejects unknown, empty or impossible coordinates instead of using 0,0', () => {
-    for (const latitude of ['nil', '', null, undefined, 91]) expect(parseArea({ ...NOIDA, latitude })).toBeNull();
+    for (const latitude of ['nil', '', null, undefined, 91])
+      expect(parseArea({ ...NOIDA, latitude })).toBeNull();
     expect(parseArea({ success: false })).toBeNull();
     expect(parseArea(null)).toBeNull();
   });
@@ -28,7 +35,9 @@ describe('lookupArea', () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(reply({}, false))
-      .mockResolvedValueOnce(reply({ latitude: 19.07, longitude: 72.88, city: 'Mumbai', country: 'India' }));
+      .mockResolvedValueOnce(
+        reply({ latitude: 19.07, longitude: 72.88, city: 'Mumbai', country: 'India' }),
+      );
     vi.stubGlobal('fetch', fetchMock);
     expect((await lookupArea())?.label).toBe('Mumbai, India');
     expect(fetchMock).toHaveBeenCalledTimes(2);

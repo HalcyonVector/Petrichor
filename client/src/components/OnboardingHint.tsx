@@ -7,8 +7,8 @@ export function OnboardingHint({ onDismiss }: OnboardingHintProps) {
   return (
     <div className="onboarding-hint" role="note">
       <p>
-        This is live weather. Time, the weather in your area, and how you use this page shape
-        the sound. <strong>Studio</strong> has focus mode, a sleep timer, the mixer and presets.
+        This is live weather. Time, the weather in your area, and how you use this page shape the
+        sound. <strong>Studio</strong> has focus mode, a sleep timer, the mixer and presets.
       </p>
       <button className="ghost" onClick={onDismiss}>
         Got it

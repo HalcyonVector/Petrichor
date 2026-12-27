@@ -7,13 +7,17 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "oxlint --deny-warnings && prettier --check .",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^4.21.2"
   },
   "devDependencies": {
+    "oxlint": "^1.99.0",
+    "prettier": "^3.10.3",
     "supertest": "^7.0.0",
     "vitest": "^4.1.10"
   }

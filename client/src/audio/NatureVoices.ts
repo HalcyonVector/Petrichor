@@ -27,7 +27,9 @@ export class NatureVoices {
     this.bus.connect(wet);
 
     this.windGain = new Tone.Gain(0).connect(this.bus);
-    this.windFilter = new Tone.Filter({ frequency: 500, type: 'bandpass', Q: 0.9 }).connect(this.windGain);
+    this.windFilter = new Tone.Filter({ frequency: 500, type: 'bandpass', Q: 0.9 }).connect(
+      this.windGain,
+    );
     this.windNoise = new Tone.Noise('pink').connect(this.windFilter);
     this.windNoise.start();
 
@@ -127,8 +129,16 @@ export class NatureVoices {
 
   dispose() {
     [
-      this.windNoise, this.windFilter, this.windGain, this.cricket, this.cricketPan, this.bird, this.birdPan,
-      this.bell, this.swellSynth, this.bus,
+      this.windNoise,
+      this.windFilter,
+      this.windGain,
+      this.cricket,
+      this.cricketPan,
+      this.bird,
+      this.birdPan,
+      this.bell,
+      this.swellSynth,
+      this.bus,
     ].forEach((node) => node.dispose());
   }
 }

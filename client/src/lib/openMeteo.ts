@@ -1,6 +1,7 @@
 import type { WeatherSnapshot } from '../types';
 
-const CURRENT_FIELDS = 'temperature_2m,precipitation,cloud_cover,wind_speed_10m,weather_code,is_day';
+const CURRENT_FIELDS =
+  'temperature_2m,precipitation,cloud_cover,wind_speed_10m,weather_code,is_day';
 
 /** Current conditions straight from Open-Meteo, which allows calls from any page. Throws on failure. */
 export async function fetchCurrentWeather(

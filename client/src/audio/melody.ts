@@ -22,7 +22,11 @@ export function nearestChordTone(degree: number, chordDegree: number): number {
     for (const offset of [0, 2, 4]) {
       const candidate = chordDegree + offset + octave * 7;
       if (candidate < MIN_DEGREE || candidate > MAX_DEGREE) continue;
-      if (Math.abs(candidate - degree) < Math.abs(best - degree) || best < MIN_DEGREE || best > MAX_DEGREE) {
+      if (
+        Math.abs(candidate - degree) < Math.abs(best - degree) ||
+        best < MIN_DEGREE ||
+        best > MAX_DEGREE
+      ) {
         best = candidate;
       }
     }
@@ -35,7 +39,8 @@ function resolveAwayFrom(degree: number, chordDegree: number): number {
   for (let distance = 1; distance <= 4; distance++) {
     for (const candidate of [degree - distance, degree + distance]) {
       if (candidate < MIN_DEGREE || candidate > MAX_DEGREE) continue;
-      if ([0, 2, 4].some((o) => (((candidate - chordDegree - o) % 7) + 7) % 7 === 0)) return candidate;
+      if ([0, 2, 4].some((o) => (((candidate - chordDegree - o) % 7) + 7) % 7 === 0))
+        return candidate;
     }
   }
   return degree;
@@ -47,7 +52,10 @@ function resolveAwayFrom(degree: number, chordDegree: number): number {
  * tones so it always sounds like it belongs to the harmony and comes to
  * rest. Leaves a little space at the end of the two bars so phrases breathe.
  */
-export function generatePhrase(chordDegree: number, rand: () => number = Math.random): MelodyNote[] {
+export function generatePhrase(
+  chordDegree: number,
+  rand: () => number = Math.random,
+): MelodyNote[] {
   const count = 3 + Math.floor(rand() * 4);
   const lengths = [2, 2, 4, 4, 6];
   const notes: MelodyNote[] = [];

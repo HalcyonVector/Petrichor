@@ -70,8 +70,10 @@ function loadPlace(key: string): StoredLocation | null {
     if (raw === null) return null;
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     const valid =
-      typeof parsed.lat === 'number' && Number.isFinite(parsed.lat) &&
-      typeof parsed.lon === 'number' && Number.isFinite(parsed.lon) &&
+      typeof parsed.lat === 'number' &&
+      Number.isFinite(parsed.lat) &&
+      typeof parsed.lon === 'number' &&
+      Number.isFinite(parsed.lon) &&
       typeof parsed.label === 'string';
     return valid ? (parsed as unknown as StoredLocation) : null;
   } catch {

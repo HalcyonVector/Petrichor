@@ -13,7 +13,10 @@ function currentHour(utcOffsetSeconds: number | null): number {
  * been deliberately overridden (the location picker), so the hour reflects
  * that place's actual local time instead of wherever the browser is.
  */
-export function useTimeOfDay(overrideHour: number | null, utcOffsetSeconds: number | null = null): number {
+export function useTimeOfDay(
+  overrideHour: number | null,
+  utcOffsetSeconds: number | null = null,
+): number {
   const [hour, setHour] = useState(() => currentHour(utcOffsetSeconds));
 
   useEffect(() => {

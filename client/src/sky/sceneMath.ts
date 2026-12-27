@@ -16,7 +16,11 @@ export function fogAmount(cloudCoverPct: number, weatherCode: number | undefined
  * Aurora strength, 0..1: only on properly dark, clear, dry nights. Fades in
  * as night deepens and out as cloud builds; any precipitation hides it.
  */
-export function auroraAmount(night: number, cloudCoverPct: number, precipitationMm: number): number {
+export function auroraAmount(
+  night: number,
+  cloudCoverPct: number,
+  precipitationMm: number,
+): number {
   if (precipitationMm > 0.05) return 0;
   return clamp01((night - 0.6) / 0.3) * clamp01((40 - cloudCoverPct) / 30);
 }

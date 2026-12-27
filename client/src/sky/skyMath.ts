@@ -94,7 +94,9 @@ export interface SkyGradient {
 export function skyGradientStops(night: number, cloudCoverPct: number): SkyGradient {
   const cloudT = Math.max(0, Math.min(1, cloudCoverPct / 100)) * 0.55;
   const top = rgbToCss(mixRgb(mixRgb(DAY_TOP, NIGHT_TOP, night), OVERCAST_GREY, cloudT));
-  const bottom = rgbToCss(mixRgb(mixRgb(DAY_BOTTOM, NIGHT_BOTTOM, night), OVERCAST_GREY, cloudT * 0.7));
+  const bottom = rgbToCss(
+    mixRgb(mixRgb(DAY_BOTTOM, NIGHT_BOTTOM, night), OVERCAST_GREY, cloudT * 0.7),
+  );
   return { top, bottom };
 }
 

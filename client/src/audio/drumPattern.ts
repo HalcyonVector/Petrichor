@@ -17,7 +17,11 @@ export const DRUM_SILENCE_THRESHOLD = 0.08;
  * afternoon is a full head-nodding pattern. Swing is applied by the
  * transport, not here.
  */
-export function drumHitsForStep(step: number, density: number, rand: () => number = Math.random): DrumHit {
+export function drumHitsForStep(
+  step: number,
+  density: number,
+  rand: () => number = Math.random,
+): DrumHit {
   if (!(density >= DRUM_SILENCE_THRESHOLD)) return SILENT;
   const s = ((Math.round(step) % 16) + 16) % 16;
   const d = Math.min(1, density);

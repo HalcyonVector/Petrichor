@@ -17,7 +17,11 @@ export interface SleepTimer {
  * The timer cancels itself when playback stops, since there's nothing left
  * to put to sleep.
  */
-export function useSleepTimer(started: boolean, fadeMs: number, onFadeStart: (fadeMs: number) => void): SleepTimer {
+export function useSleepTimer(
+  started: boolean,
+  fadeMs: number,
+  onFadeStart: (fadeMs: number) => void,
+): SleepTimer {
   const [endsAt, setEndsAt] = useState<number | null>(null);
   const [minutes, setMinutes] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());

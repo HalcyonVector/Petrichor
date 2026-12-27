@@ -111,12 +111,24 @@ function horizonPolygonPoints(heights: number[]): string {
  * sun/moon position, star density, and rain all move because the inputs
  * moved, the same way the sound does.
  */
-export function SkyScene({ hour, weather, lightningTrigger = 0, moonPhase = 0.5, winterness = 0.5, subscribe }: SkyProps) {
+export function SkyScene({
+  hour,
+  weather,
+  lightningTrigger = 0,
+  moonPhase = 0.5,
+  winterness = 0.5,
+  subscribe,
+}: SkyProps) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const starsRef = useRef<HTMLDivElement>(null);
   const particlesRef = useRef<HTMLDivElement>(null);
   const washRef = useRef<HTMLDivElement>(null);
-  useSkyReactions(subscribe, { body: bodyRef, stars: starsRef, particles: particlesRef, wash: washRef });
+  useSkyReactions(subscribe, {
+    body: bodyRef,
+    stars: starsRef,
+    particles: particlesRef,
+    wash: washRef,
+  });
 
   const stars = useMemo(seededStars, []);
   const clouds = useMemo(seededClouds, []);
@@ -232,7 +244,9 @@ export function SkyScene({ hour, weather, lightningTrigger = 0, moonPhase = 0.5,
           top: `${pos.yPct}%`,
           opacity: 0.5 + pos.glow * 0.5,
           boxShadow: `0 0 ${(20 + pos.glow * 50) * moonLight}px ${(6 + pos.glow * 14) * moonLight}px ${
-            body === 'sun' ? 'rgba(255, 220, 150, 0.35)' : `rgba(233, 217, 172, ${(0.28 * moonLight).toFixed(3)})`
+            body === 'sun'
+              ? 'rgba(255, 220, 150, 0.35)'
+              : `rgba(233, 217, 172, ${(0.28 * moonLight).toFixed(3)})`
           }`,
         }}
       >
@@ -317,7 +331,10 @@ export function SkyScene({ hour, weather, lightningTrigger = 0, moonPhase = 0.5,
         <div className="sky-wet">
           <div
             className="sky-reflection"
-            style={{ left: `${pos.xPct}%`, opacity: (body === 'sun' ? 0.35 : 0.28) * (0.4 + pos.glow * 0.6) }}
+            style={{
+              left: `${pos.xPct}%`,
+              opacity: (body === 'sun' ? 0.35 : 0.28) * (0.4 + pos.glow * 0.6),
+            }}
           />
           {ripples.map((r, i) => (
             <span

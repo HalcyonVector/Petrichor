@@ -23,7 +23,12 @@ function fmt(n: number, digits = 1) {
   return n.toFixed(digits);
 }
 
-export function StatusPanel({ inputs, weatherOffline = false, params, isManual }: StatusPanelProps) {
+export function StatusPanel({
+  inputs,
+  weatherOffline = false,
+  params,
+  isManual,
+}: StatusPanelProps) {
   const { hour, weather, activity } = inputs;
 
   return (
@@ -54,12 +59,16 @@ export function StatusPanel({ inputs, weatherOffline = false, params, isManual }
             <>
               <dt>Moon</dt>
               <dd>
-                {moonPhaseName(inputs.moonPhase)} · {fmt(moonIllumination(inputs.moonPhase) * 100, 0)}% lit
+                {moonPhaseName(inputs.moonPhase)} ·{' '}
+                {fmt(moonIllumination(inputs.moonPhase) * 100, 0)}% lit
               </dd>
             </>
           )}
           <dt>Activity</dt>
-          <dd>{fmt(activity.activity * 100, 0)}% · typing {fmt(activity.typingRate * 100, 0)}%{activity.idle ? ' · idle tab' : ''}</dd>
+          <dd>
+            {fmt(activity.activity * 100, 0)}% · typing {fmt(activity.typingRate * 100, 0)}%
+            {activity.idle ? ' · idle tab' : ''}
+          </dd>
         </dl>
       </section>
       <section className="hud-card">
@@ -68,7 +77,11 @@ export function StatusPanel({ inputs, weatherOffline = false, params, isManual }
           <dt>Tempo</dt>
           <dd>{fmt(params.tempo, 0)} BPM</dd>
           <dt>Scale</dt>
-          <dd>{keyName(params.rootNote)} {params.scaleMode} (octave {params.octaveShift >= 0 ? '+' : ''}{params.octaveShift})</dd>
+          <dd>
+            {keyName(params.rootNote)} {params.scaleMode} (octave{' '}
+            {params.octaveShift >= 0 ? '+' : ''}
+            {params.octaveShift})
+          </dd>
           <dt>Brightness</dt>
           <dd>{fmt(params.brightness * 100, 0)}%</dd>
           <dt>Pad voices</dt>
@@ -78,14 +91,18 @@ export function StatusPanel({ inputs, weatherOffline = false, params, isManual }
           <dt>Hihat density</dt>
           <dd>{fmt(params.hihatDensity * 100, 0)}%</dd>
           <dt>Drum groove</dt>
-          <dd>{params.drumDensity === undefined ? 'default' : `${fmt(params.drumDensity * 100, 0)}%`}</dd>
+          <dd>
+            {params.drumDensity === undefined ? 'default' : `${fmt(params.drumDensity * 100, 0)}%`}
+          </dd>
           <dt>Nature</dt>
           <dd>
             {[
               params.crickets ? `crickets ${fmt(params.crickets * 100, 0)}%` : null,
               params.birds ? `birds ${fmt(params.birds * 100, 0)}%` : null,
               params.snowShimmer ? `snow ${fmt(params.snowShimmer * 100, 0)}%` : null,
-              params.windModulation > 0.12 ? `wind gusts ${fmt(params.windModulation * 100, 0)}%` : null,
+              params.windModulation > 0.12
+                ? `wind gusts ${fmt(params.windModulation * 100, 0)}%`
+                : null,
             ]
               .filter(Boolean)
               .join(' · ') || 'quiet'}

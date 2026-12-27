@@ -11,7 +11,7 @@ interface SkyRefs {
   wash: RefObject<HTMLDivElement | null>;
 }
 
-const pick = <T,>(items: ArrayLike<T>): T | undefined =>
+const pick = <T>(items: ArrayLike<T>): T | undefined =>
   items.length ? items[Math.floor(Math.random() * items.length)] : undefined;
 
 /**
@@ -48,14 +48,23 @@ export function useSkyReactions(subscribe: EngineSubscribe | undefined, refs: Sk
             pick(starField.children)?.animate(
               [
                 { transform: 'scale(1)', opacity: 0.6, boxShadow: '0 0 0 0 rgba(255,255,255,0)' },
-                { transform: 'scale(2.6)', opacity: 1, boxShadow: '0 0 6px 2px rgba(255,240,210,0.8)', offset: 0.18 },
+                {
+                  transform: 'scale(2.6)',
+                  opacity: 1,
+                  boxShadow: '0 0 6px 2px rgba(255,240,210,0.8)',
+                  offset: 0.18,
+                },
                 { transform: 'scale(1)', opacity: 0.6, boxShadow: '0 0 0 0 rgba(255,255,255,0)' },
               ],
               { duration: 1100, easing: 'ease-out' },
             );
           } else {
             pick(refs.particles.current?.children ?? [])?.animate(
-              [{ filter: 'brightness(1)' }, { filter: 'brightness(3.2)', offset: 0.2 }, { filter: 'brightness(1)' }],
+              [
+                { filter: 'brightness(1)' },
+                { filter: 'brightness(3.2)', offset: 0.2 },
+                { filter: 'brightness(1)' },
+              ],
               { duration: 1000, easing: 'ease-out' },
             );
           }
@@ -65,10 +74,17 @@ export function useSkyReactions(subscribe: EngineSubscribe | undefined, refs: Sk
           const wash = refs.wash.current;
           if (!wash) break;
           wash.dataset.tone = event.major ? 'warm' : 'cool';
-          wash.animate([{ opacity: 0 }, { opacity: event.keyChanged ? 0.3 : 0.16, offset: 0.3 }, { opacity: 0 }], {
-            duration: 4200,
-            easing: 'ease-in-out',
-          });
+          wash.animate(
+            [
+              { opacity: 0 },
+              { opacity: event.keyChanged ? 0.3 : 0.16, offset: 0.3 },
+              { opacity: 0 },
+            ],
+            {
+              duration: 4200,
+              easing: 'ease-in-out',
+            },
+          );
           break;
         }
       }

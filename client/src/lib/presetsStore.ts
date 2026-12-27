@@ -23,7 +23,10 @@ function write(presets: Preset[]): Preset[] {
 
 /** Saves over any preset with the same name and returns the new list. */
 export function savePreset(presets: Preset[], name: string, params: AmbientParams): Preset[] {
-  return write([...presets.filter((p) => p.name !== name), { name, params, savedAt: new Date().toISOString() }]);
+  return write([
+    ...presets.filter((p) => p.name !== name),
+    { name, params, savedAt: new Date().toISOString() },
+  ]);
 }
 
 export function deletePreset(presets: Preset[], name: string): Preset[] {

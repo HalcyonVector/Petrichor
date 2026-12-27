@@ -15,8 +15,14 @@ interface DeviceHints {
  */
 export function detectLowPowerDevice(hints: DeviceHints): boolean {
   if (hints.connection?.saveData) return true;
-  const cores = typeof hints.hardwareConcurrency === 'number' && hints.hardwareConcurrency > 0 ? hints.hardwareConcurrency : undefined;
-  const memory = typeof hints.deviceMemory === 'number' && hints.deviceMemory > 0 ? hints.deviceMemory : undefined;
+  const cores =
+    typeof hints.hardwareConcurrency === 'number' && hints.hardwareConcurrency > 0
+      ? hints.hardwareConcurrency
+      : undefined;
+  const memory =
+    typeof hints.deviceMemory === 'number' && hints.deviceMemory > 0
+      ? hints.deviceMemory
+      : undefined;
   if ((cores !== undefined && cores <= 2) || (memory !== undefined && memory <= 2)) return true;
   return cores !== undefined && memory !== undefined && cores <= 4 && memory <= 4;
 }

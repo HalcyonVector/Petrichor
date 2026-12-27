@@ -31,7 +31,10 @@ describe('GET /api/weather', () => {
   });
 
   it('uses provided coordinates and normalizes the response shape', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => mockOpenMeteoResponse()));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => mockOpenMeteoResponse()),
+    );
 
     const res = await request(app).get('/api/weather?lat=10.1&lon=20.2');
     expect(res.status).toBe(200);
@@ -45,7 +48,10 @@ describe('GET /api/weather', () => {
   });
 
   it('falls back to a default location when coordinates are omitted (test client is loopback)', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => mockOpenMeteoResponse()));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => mockOpenMeteoResponse()),
+    );
 
     const res = await request(app).get('/api/weather');
     expect(res.status).toBe(200);
@@ -53,7 +59,10 @@ describe('GET /api/weather', () => {
   });
 
   it('returns 502 when the upstream weather API fails', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 500 })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, status: 500 })),
+    );
 
     const res = await request(app).get('/api/weather?lat=33.3&lon=44.4');
     expect(res.status).toBe(502);

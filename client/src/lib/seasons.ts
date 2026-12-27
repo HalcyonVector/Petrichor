@@ -17,7 +17,15 @@ export function winterness(dayOfYear: number, latitude?: number): number {
 /** Meteorological season for the date (Dec-Feb winter in the north), flipped for the southern hemisphere. */
 export function seasonName(dayOfYear: number, latitude?: number): Season {
   const northern: Season =
-    dayOfYear >= 334 || dayOfYear < 59 ? 'Winter' : dayOfYear < 151 ? 'Spring' : dayOfYear < 243 ? 'Summer' : 'Autumn';
+    dayOfYear >= 334 || dayOfYear < 59
+      ? 'Winter'
+      : dayOfYear < 151
+        ? 'Spring'
+        : dayOfYear < 243
+          ? 'Summer'
+          : 'Autumn';
   if (latitude === undefined || latitude >= 0) return northern;
-  return ({ Winter: 'Summer', Spring: 'Autumn', Summer: 'Winter', Autumn: 'Spring' } as const)[northern];
+  return ({ Winter: 'Summer', Spring: 'Autumn', Summer: 'Winter', Autumn: 'Spring' } as const)[
+    northern
+  ];
 }

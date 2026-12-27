@@ -39,8 +39,12 @@ describe('mapInputsToParams', () => {
   });
 
   it('raises arp density with interaction activity and typing rate', () => {
-    const idle = mapInputsToParams(inputs({ activity: { activity: 0, typingRate: 0, idle: true } }));
-    const busy = mapInputsToParams(inputs({ activity: { activity: 1, typingRate: 1, idle: false } }));
+    const idle = mapInputsToParams(
+      inputs({ activity: { activity: 0, typingRate: 0, idle: true } }),
+    );
+    const busy = mapInputsToParams(
+      inputs({ activity: { activity: 1, typingRate: 1, idle: false } }),
+    );
 
     expect(busy.arpDensity).toBeGreaterThan(idle.arpDensity);
   });
@@ -62,7 +66,15 @@ describe('mapInputsToParams', () => {
   it('keeps every 0..1 parameter within bounds across a spread of hours', () => {
     for (let hour = 0; hour < 24; hour += 1) {
       const params = mapInputsToParams(inputs({ hour }));
-      for (const key of ['brightness', 'arpDensity', 'hihatDensity', 'rainAmount', 'windModulation', 'warmth', 'reverbWet'] as const) {
+      for (const key of [
+        'brightness',
+        'arpDensity',
+        'hihatDensity',
+        'rainAmount',
+        'windModulation',
+        'warmth',
+        'reverbWet',
+      ] as const) {
         expect(params[key]).toBeGreaterThanOrEqual(0);
         expect(params[key]).toBeLessThanOrEqual(1);
       }
@@ -90,8 +102,12 @@ describe('drum groove density', () => {
   });
 
   it('fills out with activity and stays within 0..1', () => {
-    const idle = mapInputsToParams(inputs({ activity: { activity: 0, typingRate: 0, idle: true } }));
-    const busy = mapInputsToParams(inputs({ activity: { activity: 1, typingRate: 1, idle: false } }));
+    const idle = mapInputsToParams(
+      inputs({ activity: { activity: 0, typingRate: 0, idle: true } }),
+    );
+    const busy = mapInputsToParams(
+      inputs({ activity: { activity: 1, typingRate: 1, idle: false } }),
+    );
     expect(busy.drumDensity!).toBeGreaterThan(idle.drumDensity!);
     expect(busy.drumDensity!).toBeLessThanOrEqual(1);
     expect(idle.drumDensity!).toBeGreaterThanOrEqual(0);
@@ -122,11 +138,21 @@ describe('moonlight', () => {
 
 describe('nature textures', () => {
   it('has crickets on a warm, dry night only', () => {
-    const warmNight = mapInputsToParams(inputs({ hour: 1, weather: weather({ temperatureC: 24 }) }));
+    const warmNight = mapInputsToParams(
+      inputs({ hour: 1, weather: weather({ temperatureC: 24 }) }),
+    );
     expect(warmNight.crickets!).toBeGreaterThan(0.3);
-    expect(mapInputsToParams(inputs({ hour: 1, weather: weather({ temperatureC: 5 }) })).crickets).toBe(0);
-    expect(mapInputsToParams(inputs({ hour: 14, weather: weather({ temperatureC: 24 }) })).crickets).toBe(0);
-    expect(mapInputsToParams(inputs({ hour: 1, weather: weather({ temperatureC: 24, precipitationMm: 1 }) })).crickets).toBe(0);
+    expect(
+      mapInputsToParams(inputs({ hour: 1, weather: weather({ temperatureC: 5 }) })).crickets,
+    ).toBe(0);
+    expect(
+      mapInputsToParams(inputs({ hour: 14, weather: weather({ temperatureC: 24 }) })).crickets,
+    ).toBe(0);
+    expect(
+      mapInputsToParams(
+        inputs({ hour: 1, weather: weather({ temperatureC: 24, precipitationMm: 1 }) }),
+      ).crickets,
+    ).toBe(0);
   });
 
   it('has birds around dawn, fewer at dusk, none at midday or in hard frost', () => {
@@ -136,13 +162,23 @@ describe('nature textures', () => {
     expect(dusk).toBeGreaterThan(0);
     expect(dusk).toBeLessThan(dawn);
     expect(mapInputsToParams(inputs({ hour: 13 })).birds).toBe(0);
-    expect(mapInputsToParams(inputs({ hour: 6.5, weather: weather({ temperatureC: -10 }) })).birds).toBe(0);
-    expect(mapInputsToParams(inputs({ hour: 6.5, weather: weather({ precipitationMm: 3 }) })).birds!).toBeLessThan(dawn);
+    expect(
+      mapInputsToParams(inputs({ hour: 6.5, weather: weather({ temperatureC: -10 }) })).birds,
+    ).toBe(0);
+    expect(
+      mapInputsToParams(inputs({ hour: 6.5, weather: weather({ precipitationMm: 3 }) })).birds!,
+    ).toBeLessThan(dawn);
   });
 
   it('shimmers only while it snows', () => {
-    expect(mapInputsToParams(inputs({ weather: weather({ weatherCode: 73, precipitationMm: 1 }) })).snowShimmer!).toBeGreaterThan(0);
-    expect(mapInputsToParams(inputs({ weather: weather({ weatherCode: 63, precipitationMm: 1 }) })).snowShimmer).toBe(0);
+    expect(
+      mapInputsToParams(inputs({ weather: weather({ weatherCode: 73, precipitationMm: 1 }) }))
+        .snowShimmer!,
+    ).toBeGreaterThan(0);
+    expect(
+      mapInputsToParams(inputs({ weather: weather({ weatherCode: 63, precipitationMm: 1 }) }))
+        .snowShimmer,
+    ).toBe(0);
   });
 });
 
@@ -157,6 +193,8 @@ describe('seasons', () => {
   });
 
   it('is neutral at the equinox (winterness 0.5) and when unknown', () => {
-    expect(mapInputsToParams(inputs({ winterness: 0.5 })).tempo).toBeCloseTo(mapInputsToParams(inputs()).tempo);
+    expect(mapInputsToParams(inputs({ winterness: 0.5 })).tempo).toBeCloseTo(
+      mapInputsToParams(inputs()).tempo,
+    );
   });
 });

@@ -1,5 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { buildShareUrl, decodeShareParams, encodeShareParams, readShareParamsFromLocation } from './shareLink';
+import {
+  buildShareUrl,
+  decodeShareParams,
+  encodeShareParams,
+  readShareParamsFromLocation,
+} from './shareLink';
 import type { AmbientParams } from '../types';
 
 const PARAMS: AmbientParams = {

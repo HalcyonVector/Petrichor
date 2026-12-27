@@ -3,7 +3,9 @@ import { detectLowPowerDevice, resolveLowPower } from './lowPower';
 
 describe('detectLowPowerDevice', () => {
   it('flags data saver, very weak hardware, or modest cores and memory together', () => {
-    expect(detectLowPowerDevice({ hardwareConcurrency: 16, connection: { saveData: true } })).toBe(true);
+    expect(detectLowPowerDevice({ hardwareConcurrency: 16, connection: { saveData: true } })).toBe(
+      true,
+    );
     expect(detectLowPowerDevice({ hardwareConcurrency: 2 })).toBe(true);
     expect(detectLowPowerDevice({ hardwareConcurrency: 8, deviceMemory: 2 })).toBe(true);
     expect(detectLowPowerDevice({ hardwareConcurrency: 4, deviceMemory: 4 })).toBe(true);

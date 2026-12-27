@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "react",
+    "typescript",
+    "oxc"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    // These rules only prepare code for the React Compiler, which this app does not use.
+    "react/refs": "off",
+    "react/set-state-in-effect": "off",
+    "react/purity": "off",
+    "react/immutability": "off",
+    "react/preserve-manual-memoization": "off",
+    "react/use-memo": "off"
+  },
+  "env": {
+    "browser": true
+  },
+  "ignorePatterns": [
+    "dist",
+    "public",
+    "**/themes/**/*.d.ts",
+    "**/theme/**/*.d.ts"
+  ]
+}

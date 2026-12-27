@@ -16,7 +16,10 @@ export function hourFromUtcOffset(utcOffsetSeconds: number, nowMs: number = Date
  * date *there*, otherwise the browser's own local date. Feeds the daily key
  * change, so a picked city ticks over to tomorrow's key at its own midnight.
  */
-export function dayOfYear(nowMs: number = Date.now(), utcOffsetSeconds: number | null = null): number {
+export function dayOfYear(
+  nowMs: number = Date.now(),
+  utcOffsetSeconds: number | null = null,
+): number {
   let year: number;
   let month: number;
   let date: number;

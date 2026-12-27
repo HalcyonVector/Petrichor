@@ -25,8 +25,18 @@ import { canReadPositionSilently, getDevicePosition } from './lib/locate';
 import { buildShareUrl, readShareParamsFromLocation } from './lib/shareLink';
 import { copyToClipboard } from './lib/clipboard';
 import {
-  hasSeenOnboarding, loadStoredFocus, loadStoredLowPower, saveStoredLowPower, loadStoredLocation, loadStoredMix, loadStoredVolume, markOnboardingSeen,
-  saveStoredFocus, saveStoredLocation, saveStoredMix, saveStoredVolume,
+  hasSeenOnboarding,
+  loadStoredFocus,
+  loadStoredLowPower,
+  saveStoredLowPower,
+  loadStoredLocation,
+  loadStoredMix,
+  loadStoredVolume,
+  markOnboardingSeen,
+  saveStoredFocus,
+  saveStoredLocation,
+  saveStoredMix,
+  saveStoredVolume,
   type StoredLocation,
 } from './lib/localSettings';
 import { SkyScene } from './components/SkyScene';
@@ -57,7 +67,16 @@ const STUDIO_TABS: { key: StudioSection; label: string }[] = [
   { key: 'record', label: 'Record' },
 ];
 
-const DEFAULT_MIX: Record<MixLayer, number> = { pad: 1, bass: 1, arp: 1, melody: 1, hihat: 1, drums: 1, rain: 1, nature: 1 };
+const DEFAULT_MIX: Record<MixLayer, number> = {
+  pad: 1,
+  bass: 1,
+  arp: 1,
+  melody: 1,
+  hihat: 1,
+  drums: 1,
+  rain: 1,
+  nature: 1,
+};
 
 export default function App() {
   const engineRef = useRef<AudioEngine | null>(null);
@@ -82,11 +101,18 @@ export default function App() {
   const [presetName, setPresetName] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
-  const [locationOverride, setLocationOverride] = useState<StoredLocation | null>(() => loadStoredLocation());
+  const [locationOverride, setLocationOverride] = useState<StoredLocation | null>(() =>
+    loadStoredLocation(),
+  );
   const [showOnboarding, setShowOnboarding] = useState(() => !hasSeenOnboarding());
   const [focus, setFocus] = useState(() => loadStoredFocus());
-  const [lowPowerSetting, setLowPowerSetting] = useState<LowPowerSetting>(() => loadStoredLowPower());
-  const lowPowerDetected = useMemo(() => detectLowPowerDevice(navigator as Parameters<typeof detectLowPowerDevice>[0]), []);
+  const [lowPowerSetting, setLowPowerSetting] = useState<LowPowerSetting>(() =>
+    loadStoredLowPower(),
+  );
+  const lowPowerDetected = useMemo(
+    () => detectLowPowerDevice(navigator as Parameters<typeof detectLowPowerDevice>[0]),
+    [],
+  );
   const lowPower = resolveLowPower(lowPowerSetting, lowPowerDetected);
   useEffect(() => saveStoredLowPower(lowPowerSetting), [lowPowerSetting]);
   const [fading, setFading] = useState(false);
@@ -225,25 +251,25 @@ export default function App() {
   // When a location override is active, the hour reflects that place's
   // actual local time (from the weather response's UTC offset), not
   // wherever the browser happens to be.
-  const liveHour = useTimeOfDay(simulate ? sim.hour : null, !simulate ? weather?.utcOffsetSeconds ?? null : null);
+  const liveHour = useTimeOfDay(
+    simulate ? sim.hour : null,
+    !simulate ? (weather?.utcOffsetSeconds ?? null) : null,
+  );
 
   // Recomputed whenever the hour ticks, so the key rolls over at midnight
   // (at the picked location's midnight when a location override is active).
-  const utcOffset = !simulate ? weather?.utcOffsetSeconds ?? null : null;
-  const inputs: LiveInputs = useMemo(
-    () => {
-      const day = dayOfYear(Date.now(), utcOffset);
-      return {
-        hour: liveHour,
-        weather,
-        activity,
-        dayOfYear: day,
-        moonPhase: moonPhase(Date.now()),
-        winterness: winterness(day, weather?.lat),
-      };
-    },
-    [liveHour, weather, activity, utcOffset],
-  );
+  const utcOffset = !simulate ? (weather?.utcOffsetSeconds ?? null) : null;
+  const inputs: LiveInputs = useMemo(() => {
+    const day = dayOfYear(Date.now(), utcOffset);
+    return {
+      hour: liveHour,
+      weather,
+      activity,
+      dayOfYear: day,
+      moonPhase: moonPhase(Date.now()),
+      winterness: winterness(day, weather?.lat),
+    };
+  }, [liveHour, weather, activity, utcOffset]);
   const liveParams = useMemo(() => mapInputsToParams(inputs), [inputs]);
   const effectiveParams = manualParams ?? liveParams;
   // What the engine actually plays. Presets and share links keep the
@@ -346,8 +372,10 @@ export default function App() {
   });
   const placeLabel = simulate
     ? 'Simulated weather'
-    : locationOverride?.label ??
-      (weather?.source === 'default' ? `${weather.city} (couldn't find your area)` : weather?.city ?? null);
+    : (locationOverride?.label ??
+      (weather?.source === 'default'
+        ? `${weather.city} (couldn't find your area)`
+        : (weather?.city ?? null)));
 
   const sleepLabel = fading
     ? 'FADING OUT'
@@ -418,7 +446,11 @@ export default function App() {
   };
 
   return (
-    <div className={['app', immersive && 'app--immersive', lowPower && 'app--lowpower'].filter(Boolean).join(' ')}>
+    <div
+      className={['app', immersive && 'app--immersive', lowPower && 'app--lowpower']
+        .filter(Boolean)
+        .join(' ')}
+    >
       <div ref={mainRegionRef}>
         <SkyScene
           hour={inputs.hour}
@@ -499,7 +531,11 @@ export default function App() {
         <div className="drawer-inner">
           <div className="drawer-header">
             <span>Studio</span>
-            <button ref={drawerCloseRef} className="drawer-close" onClick={() => setDrawerOpen(false)}>
+            <button
+              ref={drawerCloseRef}
+              className="drawer-close"
+              onClick={() => setDrawerOpen(false)}
+            >
               ✕ Close
             </button>
           </div>
@@ -519,7 +555,11 @@ export default function App() {
                 onKeyDown={(e) => {
                   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
                   e.preventDefault();
-                  const next = STUDIO_TABS[(index + (e.key === 'ArrowRight' ? 1 : -1) + STUDIO_TABS.length) % STUDIO_TABS.length];
+                  const next =
+                    STUDIO_TABS[
+                      (index + (e.key === 'ArrowRight' ? 1 : -1) + STUDIO_TABS.length) %
+                        STUDIO_TABS.length
+                    ];
                   setStudioTab(next.key);
                   document.getElementById(`studio-tab-${next.key}`)?.focus();
                 }}
@@ -529,7 +569,12 @@ export default function App() {
             ))}
           </div>
 
-          <div id="studio-panel" role="tabpanel" aria-labelledby={`studio-tab-${studioTab}`} className="studio-panel">
+          <div
+            id="studio-panel"
+            role="tabpanel"
+            aria-labelledby={`studio-tab-${studioTab}`}
+            className="studio-panel"
+          >
             <ControlPanel
               section={studioTab}
               simulate={simulate}
@@ -576,17 +621,23 @@ export default function App() {
 
             {studioTab === 'source' && (
               <>
-                <StatusPanel inputs={inputs} weatherOffline={weatherStatus === 'offline'} params={playedParams} isManual={manualParams !== null} />
+                <StatusPanel
+                  inputs={inputs}
+                  weatherOffline={weatherStatus === 'offline'}
+                  params={playedParams}
+                  isManual={manualParams !== null}
+                />
 
                 <p className="drawer-footnote">
-                  Synthesis engine built on Tone.js oscillators, filters, and envelopes (no samples). Weather via
-                  Open-Meteo.
+                  Synthesis engine built on Tone.js oscillators, filters, and envelopes (no
+                  samples). Weather via Open-Meteo.
                 </p>
                 <p className="drawer-footnote">
-                  Location: your rough area is estimated from your internet connection by GeoJS (or ipwho.is if
-                  GeoJS doesn't answer), then remembered in this browser only and checked again on each visit. Your
-                  exact location is read only after you press "Use my location". Coordinates are rounded to about
-                  1 km before they are saved or sent to Open-Meteo for the weather.
+                  Location: your rough area is estimated from your internet connection by GeoJS (or
+                  ipwho.is if GeoJS doesn't answer), then remembered in this browser only and
+                  checked again on each visit. Your exact location is read only after you press "Use
+                  my location". Coordinates are rounded to about 1 km before they are saved or sent
+                  to Open-Meteo for the weather.
                 </p>
               </>
             )}

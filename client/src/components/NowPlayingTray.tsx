@@ -40,10 +40,30 @@ interface NowPlayingTrayProps {
 }
 
 export function NowPlayingTray({
-  hour, weather, weatherOffline, place, chord, keyCue, params, isManual, focus, sleepLabel, analyser, lowPower, started, onStart, onStop,
-  volume, onVolumeChange,
-  recordingLabel, onOpenRecording,
-  drawerOpen, onToggleDrawer, drawerToggleRef, onEnterImmersive, immersiveToggleRef,
+  hour,
+  weather,
+  weatherOffline,
+  place,
+  chord,
+  keyCue,
+  params,
+  isManual,
+  focus,
+  sleepLabel,
+  analyser,
+  lowPower,
+  started,
+  onStart,
+  onStop,
+  volume,
+  onVolumeChange,
+  recordingLabel,
+  onOpenRecording,
+  drawerOpen,
+  onToggleDrawer,
+  drawerToggleRef,
+  onEnterImmersive,
+  immersiveToggleRef,
 }: NowPlayingTrayProps) {
   const where = [
     place,
@@ -65,7 +85,12 @@ export function NowPlayingTray({
         <span className="tray-place">{join(where) || '\u00a0'}</span>
         <span className="tray-top-right">
           {recordingLabel && (
-            <button type="button" className="tray-rec-badge" onClick={onOpenRecording} title="Recording: open the Record tab">
+            <button
+              type="button"
+              className="tray-rec-badge"
+              onClick={onOpenRecording}
+              title="Recording: open the Record tab"
+            >
               <span className="tray-rec-dot" aria-hidden="true" />
               REC {recordingLabel}
             </button>
@@ -79,7 +104,10 @@ export function NowPlayingTray({
       </div>
       <div className="tray-time">{formatClock(hour)}</div>
       <div className="tray-meta">
-        <span key={keyCue} className={keyCue > 0 ? 'tray-meta-key tray-meta-key--changed' : 'tray-meta-key'}>
+        <span
+          key={keyCue}
+          className={keyCue > 0 ? 'tray-meta-key tray-meta-key--changed' : 'tray-meta-key'}
+        >
           {keyLabel}
         </span>
         {' · '}

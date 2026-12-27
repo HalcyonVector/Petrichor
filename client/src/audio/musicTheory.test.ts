@@ -1,5 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { buildChord, chordName, triadQuality, keyName, keyRootForDay, midiToNoteName, nextChordDegree, pickWeighted, randomWalkDegree, scaleDegreeToMidi } from './musicTheory';
+import {
+  buildChord,
+  chordName,
+  triadQuality,
+  keyName,
+  keyRootForDay,
+  midiToNoteName,
+  nextChordDegree,
+  pickWeighted,
+  randomWalkDegree,
+  scaleDegreeToMidi,
+} from './musicTheory';
 
 describe('scaleDegreeToMidi', () => {
   it('degree 0 is the root', () => {

@@ -106,7 +106,11 @@ export function LocationPicker({ chosen, area, onSelect, onClear }: LocationPick
         </button>
       </div>
 
-      {error && <div className="location-error" role="alert">{error}</div>}
+      {error && (
+        <div className="location-error" role="alert">
+          {error}
+        </div>
+      )}
 
       {results.length > 0 && (
         <ul className="location-results">
@@ -114,7 +118,9 @@ export function LocationPicker({ chosen, area, onSelect, onClear }: LocationPick
             <li key={i}>
               <button className="location-result-btn" onClick={() => handlePick(city)}>
                 <span className="location-result-name">{city.name}</span>
-                <span className="location-result-detail">{[city.admin1, city.country].filter(Boolean).join(', ')}</span>
+                <span className="location-result-detail">
+                  {[city.admin1, city.country].filter(Boolean).join(', ')}
+                </span>
               </button>
             </li>
           ))}

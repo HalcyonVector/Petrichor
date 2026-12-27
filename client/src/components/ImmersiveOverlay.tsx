@@ -23,7 +23,15 @@ const IDLE_MS = 3000;
  * moving, the cursor and the exit hint fade out too.
  */
 export function ImmersiveOverlay({
-  chord, keyLabel, place, weather, hour, started, keyCue, onExit, containerRef,
+  chord,
+  keyLabel,
+  place,
+  weather,
+  hour,
+  started,
+  keyCue,
+  onExit,
+  containerRef,
 }: ImmersiveOverlayProps) {
   const [idle, setIdle] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -57,9 +65,12 @@ export function ImmersiveOverlay({
     >
       <div className="immersive-center">
         <div key={chord ?? 'none'} className="immersive-chord">
-          {started ? chord ?? ' ' : ' '}
+          {started ? (chord ?? ' ') : ' '}
         </div>
-        <div key={keyCue} className={keyCue > 0 ? 'immersive-key immersive-key--changed' : 'immersive-key'}>
+        <div
+          key={keyCue}
+          className={keyCue > 0 ? 'immersive-key immersive-key--changed' : 'immersive-key'}
+        >
           {keyLabel}
         </div>
         <div className="immersive-meta">

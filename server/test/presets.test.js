@@ -39,7 +39,9 @@ describe('presets API', () => {
   });
 
   it('overwrites a preset saved again under the same name', async () => {
-    await request(app).post('/api/presets').send({ name: 'night-rain', params: { tempo: 80 } });
+    await request(app)
+      .post('/api/presets')
+      .send({ name: 'night-rain', params: { tempo: 80 } });
     const list = await request(app).get('/api/presets');
     expect(list.body).toHaveLength(1);
     expect(list.body[0].params.tempo).toBe(80);

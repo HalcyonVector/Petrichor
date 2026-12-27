@@ -145,40 +145,83 @@ function IconDroplet() {
 /** The "Studio" drawer: everything that shapes the sound but isn't part of the primary now-playing tray. */
 export function ControlPanel({
   section,
-  simulate, onToggleSimulate, sim, onSimChange,
-  mix, onMixChange,
-  presets, presetName, onPresetNameChange, onSavePreset, onLoadPreset, onDeletePreset,
-  manualActive, onClearManual,
-  onCopyShareLink, linkCopied,
-  chosenPlace, area, onSelectLocation, onClearLocation,
-  started, focus, onFocusChange, sleepEndsAt, sleepMinutes, sleepRemainingMs, fading, onSetSleep,
-  lowPowerSetting, lowPowerActive, onLowPowerChange,
-  isRecording, recordingElapsed, recordingUrl, recordingError, onStartRecording, onStopRecording,
+  simulate,
+  onToggleSimulate,
+  sim,
+  onSimChange,
+  mix,
+  onMixChange,
+  presets,
+  presetName,
+  onPresetNameChange,
+  onSavePreset,
+  onLoadPreset,
+  onDeletePreset,
+  manualActive,
+  onClearManual,
+  onCopyShareLink,
+  linkCopied,
+  chosenPlace,
+  area,
+  onSelectLocation,
+  onClearLocation,
+  started,
+  focus,
+  onFocusChange,
+  sleepEndsAt,
+  sleepMinutes,
+  sleepRemainingMs,
+  fading,
+  onSetSleep,
+  lowPowerSetting,
+  lowPowerActive,
+  onLowPowerChange,
+  isRecording,
+  recordingElapsed,
+  recordingUrl,
+  recordingError,
+  onStartRecording,
+  onStopRecording,
 }: ControlPanelProps) {
-  const segClass = (active: boolean) => (active ? 'segmented-btn segmented-btn--active' : 'segmented-btn');
+  const segClass = (active: boolean) =>
+    active ? 'segmented-btn segmented-btn--active' : 'segmented-btn';
   return (
     <div className={`control-panel control-panel--${section}`}>
       {section === 'sound' && (
         <div className="hud-card">
           <h3>Session</h3>
           <div className="session-row">
-            <span className="session-label" id="focus-label">Focus mode</span>
+            <span className="session-label" id="focus-label">
+              Focus mode
+            </span>
             <div className="segmented" role="group" aria-labelledby="focus-label">
-              <button type="button" className={segClass(!focus)} aria-pressed={!focus} onClick={() => onFocusChange(false)}>
+              <button
+                type="button"
+                className={segClass(!focus)}
+                aria-pressed={!focus}
+                onClick={() => onFocusChange(false)}
+              >
                 Off
               </button>
-              <button type="button" className={segClass(focus)} aria-pressed={focus} onClick={() => onFocusChange(true)}>
+              <button
+                type="button"
+                className={segClass(focus)}
+                aria-pressed={focus}
+                onClick={() => onFocusChange(true)}
+              >
                 On
               </button>
             </div>
             <p className="session-hint">
-              Calmer chords, a quiet arp that ignores your typing, soft drums and no thunder. Still follows the
-              weather and time.
+              Calmer chords, a quiet arp that ignores your typing, soft drums and no thunder. Still
+              follows the weather and time.
             </p>
           </div>
 
           <div className="session-row">
-            <span className="session-label" id="sleep-label">Sleep timer</span>
+            <span className="session-label" id="sleep-label">
+              Sleep timer
+            </span>
             <div className="segmented sleep-options" role="group" aria-labelledby="sleep-label">
               <button
                 type="button"
@@ -215,7 +258,9 @@ export function ControlPanel({
           </div>
 
           <div className="session-row">
-            <span className="session-label" id="lowpower-label">Low-power visuals</span>
+            <span className="session-label" id="lowpower-label">
+              Low-power visuals
+            </span>
             <div className="segmented" role="group" aria-labelledby="lowpower-label">
               {(['auto', 'on', 'off'] as const).map((option) => (
                 <button
@@ -230,8 +275,10 @@ export function ControlPanel({
               ))}
             </div>
             <p className="session-hint">
-              Solid panels and a calmer sky, for older phones and longer battery. The music is unchanged.
-              {lowPowerSetting === 'auto' && (lowPowerActive ? ' Auto: on for this device.' : ' Auto: off for this device.')}
+              Solid panels and a calmer sky, for older phones and longer battery. The music is
+              unchanged.
+              {lowPowerSetting === 'auto' &&
+                (lowPowerActive ? ' Auto: on for this device.' : ' Auto: off for this device.')}
             </p>
           </div>
         </div>
@@ -270,7 +317,11 @@ export function ControlPanel({
                 <button
                   key={w.key}
                   type="button"
-                  className={sim.weatherCode === w.code ? 'segmented-btn segmented-btn--active' : 'segmented-btn'}
+                  className={
+                    sim.weatherCode === w.code
+                      ? 'segmented-btn segmented-btn--active'
+                      : 'segmented-btn'
+                  }
                   aria-pressed={sim.weatherCode === w.code}
                   onClick={() => onSimChange({ weatherCode: w.code })}
                 >
@@ -286,7 +337,12 @@ export function ControlPanel({
                 <span>Hour of day</span>
                 <b>{sim.hour.toFixed(1)}</b>
                 <input
-                  type="range" className="hud-range" min={0} max={23.99} step={0.1} value={sim.hour}
+                  type="range"
+                  className="hud-range"
+                  min={0}
+                  max={23.99}
+                  step={0.1}
+                  value={sim.hour}
                   style={fillVar(sim.hour, 0, 23.99)}
                   onChange={(e) => onSimChange({ hour: Number(e.target.value) })}
                 />
@@ -295,7 +351,12 @@ export function ControlPanel({
                 <span>Precipitation</span>
                 <b>{sim.precipitationMm.toFixed(1)}mm/h</b>
                 <input
-                  type="range" className="hud-range" min={0} max={6} step={0.1} value={sim.precipitationMm}
+                  type="range"
+                  className="hud-range"
+                  min={0}
+                  max={6}
+                  step={0.1}
+                  value={sim.precipitationMm}
                   style={fillVar(sim.precipitationMm, 0, 6)}
                   onChange={(e) => onSimChange({ precipitationMm: Number(e.target.value) })}
                 />
@@ -304,7 +365,12 @@ export function ControlPanel({
                 <span>Cloud cover</span>
                 <b>{sim.cloudCoverPct.toFixed(0)}%</b>
                 <input
-                  type="range" className="hud-range" min={0} max={100} step={1} value={sim.cloudCoverPct}
+                  type="range"
+                  className="hud-range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={sim.cloudCoverPct}
                   style={fillVar(sim.cloudCoverPct, 0, 100)}
                   onChange={(e) => onSimChange({ cloudCoverPct: Number(e.target.value) })}
                 />
@@ -313,7 +379,12 @@ export function ControlPanel({
                 <span>Wind</span>
                 <b>{sim.windSpeedKmh.toFixed(0)}km/h</b>
                 <input
-                  type="range" className="hud-range" min={0} max={60} step={1} value={sim.windSpeedKmh}
+                  type="range"
+                  className="hud-range"
+                  min={0}
+                  max={60}
+                  step={1}
+                  value={sim.windSpeedKmh}
                   style={fillVar(sim.windSpeedKmh, 0, 60)}
                   onChange={(e) => onSimChange({ windSpeedKmh: Number(e.target.value) })}
                 />
@@ -322,7 +393,12 @@ export function ControlPanel({
                 <span>Temperature</span>
                 <b>{sim.temperatureC.toFixed(0)}°C</b>
                 <input
-                  type="range" className="hud-range" min={-10} max={40} step={1} value={sim.temperatureC}
+                  type="range"
+                  className="hud-range"
+                  min={-10}
+                  max={40}
+                  step={1}
+                  value={sim.temperatureC}
                   style={fillVar(sim.temperatureC, -10, 40)}
                   onChange={(e) => onSimChange({ temperatureC: Number(e.target.value) })}
                 />
@@ -331,7 +407,12 @@ export function ControlPanel({
                 <span>Activity</span>
                 <b>{(sim.activity * 100).toFixed(0)}%</b>
                 <input
-                  type="range" className="hud-range" min={0} max={1} step={0.01} value={sim.activity}
+                  type="range"
+                  className="hud-range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={sim.activity}
                   style={fillVar(sim.activity, 0, 1)}
                   onChange={(e) => onSimChange({ activity: Number(e.target.value) })}
                 />
@@ -342,14 +423,20 @@ export function ControlPanel({
           {!simulate && (
             <div className="live-status">
               <span className="live-dot" />
-              Following real-time inputs: time, weather, and your activity update the sound automatically.
+              Following real-time inputs: time, weather, and your activity update the sound
+              automatically.
             </div>
           )}
         </div>
       )}
 
       {section === 'source' && !simulate && (
-        <LocationPicker chosen={chosenPlace} area={area} onSelect={onSelectLocation} onClear={onClearLocation} />
+        <LocationPicker
+          chosen={chosenPlace}
+          area={area}
+          onSelect={onSelectLocation}
+          onClear={onClearLocation}
+        />
       )}
 
       {section === 'sound' && (
@@ -361,7 +448,12 @@ export function ControlPanel({
                 <span>{label}</span>
                 <b>{Math.round(mix[key] * 100)}%</b>
                 <input
-                  type="range" className="hud-range" min={0} max={1.5} step={0.01} value={mix[key]}
+                  type="range"
+                  className="hud-range"
+                  min={0}
+                  max={1.5}
+                  step={0.01}
+                  value={mix[key]}
                   style={fillVar(mix[key], 0, 1.5)}
                   onChange={(e) => onMixChange(key, Number(e.target.value))}
                 />
@@ -379,13 +471,17 @@ export function ControlPanel({
           </h3>
           <div className="preset-save-row">
             <input
-              type="text" placeholder="Name this sound…" value={presetName}
+              type="text"
+              placeholder="Name this sound…"
+              value={presetName}
               onChange={(e) => onPresetNameChange(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && presetName.trim()) onSavePreset();
               }}
             />
-            <button onClick={onSavePreset} disabled={!presetName.trim()}>Save</button>
+            <button onClick={onSavePreset} disabled={!presetName.trim()}>
+              Save
+            </button>
           </div>
           <button
             className={linkCopied ? 'share-link-btn share-link-btn--copied' : 'share-link-btn'}
@@ -434,9 +530,9 @@ export function ControlPanel({
         <div className="hud-card hud-card--wide record-card">
           <h3>Record</h3>
           <p className="record-explainer">
-            Save what Petrichor is playing as an audio file. Recording captures everything you hear from the
-            moment you press record until you stop; then a download appears. It all stays on your device:
-            nothing is uploaded.
+            Save what Petrichor is playing as an audio file. Recording captures everything you hear
+            from the moment you press record until you stop; then a download appears. It all stays
+            on your device: nothing is uploaded.
           </p>
 
           <div className="record-row">
@@ -459,7 +555,11 @@ export function ControlPanel({
           </div>
 
           {recordingUrl && !isRecording && (
-            <a className="record-download" href={recordingUrl} download={`petrichor-session-${Date.now()}.webm`}>
+            <a
+              className="record-download"
+              href={recordingUrl}
+              download={`petrichor-session-${Date.now()}.webm`}
+            >
               <IconDownload /> Download your recording (.webm)
             </a>
           )}

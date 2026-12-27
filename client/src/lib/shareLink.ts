@@ -4,17 +4,34 @@ const SCALE_MODES: ScaleName[] = ['lydian', 'major', 'mixolydian', 'dorian', 'mi
 const QUERY_KEY = 'sound';
 
 const NUMBER_FIELDS: (keyof AmbientParams)[] = [
-  'tempo', 'rootNote', 'octaveShift', 'brightness', 'padVoices',
-  'arpDensity', 'hihatDensity', 'rainAmount', 'windModulation', 'warmth', 'reverbWet',
+  'tempo',
+  'rootNote',
+  'octaveShift',
+  'brightness',
+  'padVoices',
+  'arpDensity',
+  'hihatDensity',
+  'rainAmount',
+  'windModulation',
+  'warmth',
+  'reverbWet',
 ];
 
 function isValidParams(value: unknown): value is AmbientParams {
   if (!value || typeof value !== 'object') return false;
   const p = value as Record<string, unknown>;
-  if (!NUMBER_FIELDS.every((key) => typeof p[key] === 'number' && Number.isFinite(p[key] as number))) return false;
+  if (
+    !NUMBER_FIELDS.every((key) => typeof p[key] === 'number' && Number.isFinite(p[key] as number))
+  )
+    return false;
   // Optional, newer fields: links made before they existed simply omit them.
   const optional = ['drumDensity', 'crickets', 'birds', 'snowShimmer'];
-  if (!optional.every((key) => p[key] === undefined || (typeof p[key] === 'number' && Number.isFinite(p[key] as number)))) {
+  if (
+    !optional.every(
+      (key) =>
+        p[key] === undefined || (typeof p[key] === 'number' && Number.isFinite(p[key] as number)),
+    )
+  ) {
     return false;
   }
   return typeof p.scaleMode === 'string' && SCALE_MODES.includes(p.scaleMode as ScaleName);
